@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Удар в Руку — #001 Барабуля (Ранг C)</title>
+  <title>Удар в Руку — Коллекционная карточка</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -77,18 +77,26 @@
     <div class="tilt-wrapper" id="tilt">
       <div class="card" id="card">
         <div class="card-face card-front">
-          <img src="front.png" alt="Барабуля — Лицевая сторона">
+          <img id="img-front" src="" alt="Лицевая сторона">
         </div>
         <div class="card-face card-back">
-          <img src="back.png" alt="Барабуля — Характеристики">
+          <img id="img-back" src="" alt="Оборотная сторона">
         </div>
       </div>
     </div>
   </div>
 
-  <div class="hint">Нажмите на карточку, чтобы перевернуть</div>
+  <div class="hint" id="hint">Карточка #001 • Нажмите, чтобы перевернуть</div>
 
   <script>
+    const params = new URLSearchParams(window.location.search);
+    const cardId = (params.get('id') || '001').replace(/[^a-zA-Z0-9_-]/g, '');
+
+    document.getElementById('img-front').src = `${cardId}-front.png`;
+    document.getElementById('img-back').src = `${cardId}-back.png`;
+    document.getElementById('hint').textContent = `Карточка #${cardId} • Нажмите, чтобы перевернуть`;
+    document.title = `Удар в Руку — Карточка #${cardId}`;
+
     const scene = document.getElementById('scene');
     const tilt = document.getElementById('tilt');
     const card = document.getElementById('card');
