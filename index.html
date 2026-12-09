@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Удар в Руку — #001 Барабуля (Ранг C)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #111827 0%, #05070a 100%);
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #fff;
+      padding: 20px;
+      overflow: hidden;
+    }
+    .scene {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 2 / 3;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+    .tilt-wrapper {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.15s ease-out;
+      transform-style: preserve-3d;
+    }
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 18px;
+      box-shadow: 0 0 28px rgba(0, 170, 255, 0.5), 0 0 28px rgba(255, 102, 0, 0.5);
+    }
+    .card.is-flipped {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .card-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+    .hint {
+      margin-top: 22px;
+      font-size: 14px;
+      color: #9ca3af;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scene" id="scene">
+    <div class="tilt-wrapper" id="tilt">
+      <div class="card" id="card">
+        <div class="card-face card-front">
+          <img src="front.png" alt="Барабуля — Лицевая сторона">
+        </div>
+        <div class="card-face card-back">
+          <img src="back.png" alt="Барабуля — Характеристики">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">Нажмите на карточку, чтобы перевернуть</div>
+
+  <script>
+    const scene = document.getElementById('scene');
+    const tilt = document.getElementById('tilt');
+    const card = document.getElementById('card');
+
+    scene.addEventListener('click', () => {
+      card.classList.toggle('is-flipped');
+    });
+
+    scene.addEventListener('mousemove', (e) => {
+      const rect = scene.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      tilt.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
+    });
+
+    scene.addEventListener('mouseleave', () => {
+      tilt.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  </script>
+</body>
+</html>
