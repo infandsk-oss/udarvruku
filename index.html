@@ -1,120 +1,87 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Удар в Руку — Коллекционная карточка</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at center, #111827 0%, #05070a 100%);
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #fff;
-      padding: 20px;
-      overflow: hidden;
-    }
-    .scene {
-      width: 100%;
-      max-width: 360px;
-      aspect-ratio: 2 / 3;
-      perspective: 1200px;
-      cursor: pointer;
-    }
-    .tilt-wrapper {
-      width: 100%;
-      height: 100%;
-      transition: transform 0.15s ease-out;
-      transform-style: preserve-3d;
-    }
-    .card {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      transform-style: preserve-3d;
-      -webkit-transform-style: preserve-3d;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-      border-radius: 18px;
-      box-shadow: 0 0 28px rgba(0, 170, 255, 0.5), 0 0 28px rgba(255, 102, 0, 0.5);
-    }
-    .card.is-flipped {
-      transform: rotateY(180deg);
-      -webkit-transform: rotateY(180deg);
-    }
-    .card-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 18px;
-      overflow: hidden;
-    }
-    .card-face img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .card-back {
-      transform: rotateY(180deg);
-      -webkit-transform: rotateY(180deg);
-    }
-    .hint {
-      margin-top: 22px;
-      font-size: 14px;
-      color: #9ca3af;
-      letter-spacing: 0.4px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Удар в Руку — Коллекция карточек</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#111827 0%,#05070a 100%);font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;padding:16px;overflow-x:hidden}
+.header{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:340px;margin-bottom:12px}
+.brand{font-size:13px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;background:linear-gradient(90deg,#00aaff,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.counter-badge{font-size:12px;font-weight:700;color:#e5e7eb;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:4px 10px;border-radius:999px;cursor:pointer}
+.scene{width:100%;max-width:340px;aspect-ratio:2/3;perspective:1200px;cursor:pointer}
+.tilt-wrapper{width:100%;height:100%;transition:transform .15s ease-out;transform-style:preserve-3d}
+.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .75s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.45),0 0 28px rgba(255,102,0,.45)}
+.card.is-flipped{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
+.card-face img{width:100%;height:100%;object-fit:cover;display:block}
+.card-back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+.controls{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:340px;gap:8px;margin-top:16px}
+.btn{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-flip{flex:1;background:linear-gradient(135deg,rgba(0,170,255,.22),rgba(255,102,0,.22));border-color:rgba(255,102,0,.7)}
+.btn-catalog{width:100%;max-width:340px;margin-top:10px;background:rgba(0,170,255,.1);border:1px solid rgba(0,170,255,.35);color:#7dd3fc;border-radius:12px;padding:10px;font-size:13px;font-weight:700;cursor:pointer}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.drawer-backdrop.open{display:flex}
+.drawer{width:100%;max-width:420px;max-height:78vh;background:#0f172a;border-top:1px solid #334155;border-radius:22px 22px 0 0;padding:18px;display:flex;flex-direction:column;gap:12px}
+.drawer-top{display:flex;align-items:center;justify-content:space-between}
+.drawer-title{font-size:16px;font-weight:800}
+.close-btn{background:rgba(255,255,255,.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer}
+.search-input{width:100%;background:#1e293b;border:1px solid #334155;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;outline:none}
+.cards-grid{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.card-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1e293b;border:1px solid transparent;border-radius:12px;cursor:pointer}
+.card-item.active{border-color:#00aaff;background:rgba(0,170,255,.14)}
+.rank-tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px}
+.rank-C{background:rgba(56,189,248,.2);color:#38bdf8}
+.rank-B{background:rgba(74,222,128,.2);color:#4ade80}
+.rank-A{background:rgba(192,132,252,.2);color:#c084fc}
+.rank-S{background:rgba(251,146,60,.25);color:#fb923c;border:1px solid rgba(251,146,60,.5)}
+</style>
 </head>
 <body>
-
-  <div class="scene" id="scene">
-    <div class="tilt-wrapper" id="tilt">
-      <div class="card" id="card">
-        <div class="card-face card-front">
-          <img id="img-front" src="" alt="Лицевая сторона">
-        </div>
-        <div class="card-face card-back">
-          <img id="img-back" src="" alt="Оборотная сторона">
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="hint" id="hint">Карточка #001 • Нажмите, чтобы перевернуть</div>
-
-  <script>
-    const params = new URLSearchParams(window.location.search);
-    const cardId = (params.get('id') || '001').replace(/[^a-zA-Z0-9_-]/g, '');
-
-    document.getElementById('img-front').src = `${cardId}-front.png`;
-    document.getElementById('img-back').src = `${cardId}-back.png`;
-    document.getElementById('hint').textContent = `Карточка #${cardId} • Нажмите, чтобы перевернуть`;
-    document.title = `Удар в Руку — Карточка #${cardId}`;
-
-    const scene = document.getElementById('scene');
-    const tilt = document.getElementById('tilt');
-    const card = document.getElementById('card');
-
-    scene.addEventListener('click', () => {
-      card.classList.toggle('is-flipped');
-    });
-
-    scene.addEventListener('mousemove', (e) => {
-      const rect = scene.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      tilt.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
-    });
-
-    scene.addEventListener('mouseleave', () => {
-      tilt.style.transform = 'rotateY(0deg) rotateX(0deg)';
-    });
-  </script>
+<div class="header"><div class="brand">Удар в Руку • Сезон 1</div><div class="counter-badge" id="counter-badge">#001 • 1 / 2</div></div>
+<div class="scene" id="scene"><div class="tilt-wrapper" id="tilt"><div class="card" id="card"><div class="card-face card-front"><img id="img-front" src=""></div><div class="card-face card-back"><img id="img-back" src=""></div></div></div></div>
+<div class="controls"><button class="btn" id="prev-btn">←</button><button class="btn btn-flip" id="flip-btn">Перевернуть карту</button><button class="btn" id="next-btn">→</button></div>
+<button class="btn-catalog" id="open-catalog">☰ Каталог всех карточек</button>
+<div class="drawer-backdrop" id="drawer-backdrop"><div class="drawer"><div class="drawer-top"><div class="drawer-title">Коллекция «Удар в Руку»</div><button class="close-btn" id="close-catalog">✕</button></div><input type="text" class="search-input" id="search-input" placeholder="Поиск по рыбе или номеру..."><div class="cards-grid" id="cards-grid"></div></div></div>
+<script>
+const cardsList = [
+  { id: '001', name: 'Барабуля', rank: 'C' },
+  { id: '002', name: 'Речной окунь', rank: 'C' }
+];
+const $ = id => document.getElementById(id);
+let idx = Math.max(0, cardsList.findIndex(c => c.id === new URLSearchParams(location.search).get('id')));
+function renderList(q = '') {
+  $('cards-grid').innerHTML = '';
+  cardsList.forEach((c, i) => {
+    if (q && !`#${c.id} ${c.name} ${c.rank}`.toLowerCase().includes(q.toLowerCase())) return;
+    const d = document.createElement('div');
+    d.className = 'card-item' + (i === idx ? ' active' : '');
+    d.innerHTML = `<span>#${c.id} ${c.name}</span><span class="rank-tag rank-${c.rank}">РАНГ ${c.rank}</span>`;
+    d.onclick = () => { load(i); $('drawer-backdrop').classList.remove('open'); };
+    $('cards-grid').appendChild(d);
+  });
+}
+function load(i) {
+  idx = i;
+  const c = cardsList[idx];
+  $('card').classList.remove('is-flipped');
+  $('img-front').src = `${c.id}-front.png`;
+  $('img-back').src = `${c.id}-back.png`;
+  $('counter-badge').textContent = `#${c.id} • ${idx + 1} / ${cardsList.length}`;
+  history.replaceState({}, '', `${location.pathname}?id=${c.id}`);
+  renderList($('search-input').value);
+}
+$('prev-btn').onclick = () => load((idx - 1 + cardsList.length) % cardsList.length);
+$('next-btn').onclick = () => load((idx + 1) % cardsList.length);
+$('flip-btn').onclick = $('scene').onclick = () => $('card').classList.toggle('is-flipped');
+$('open-catalog').onclick = $('counter-badge').onclick = () => $('drawer-backdrop').classList.add('open');
+$('close-catalog').onclick = () => $('drawer-backdrop').classList.remove('open');
+$('drawer-backdrop').onclick = e => { if (e.target === $('drawer-backdrop')) $('drawer-backdrop').classList.remove('open'); };
+$('search-input').oninput = e => renderList(e.target.value);
+$('scene').onmousemove = e => { const r = $('scene').getBoundingClientRect(); $('tilt').style.transform = `rotateY(${((e.clientX-r.left)/r.width-.5)*16}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*16}deg)`; };
+$('scene').onmouseleave = () => $('tilt').style.transform = 'rotateY(0) rotateX(0)';
+load(idx);
+</script>
 </body>
 </html>
