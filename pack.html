@@ -74,7 +74,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-var totalCards = 10, currentId = '001', isOpen = false, startX = 0, dragging = false;
+var totalCards = 30, currentId = '001', isOpen = false, startX = 0, dragging = false;
 var album = JSON.parse(localStorage.getItem('udar_album') || '{}');
 function $(id) { return document.getElementById(id); }
 function updateAlbumUI() {
