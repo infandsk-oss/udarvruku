@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Удар в Руку — Открыть пак</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#111827 0%,#05070a 100%);font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;padding:16px;overflow:hidden}
+.top-brand{font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(90deg,#00aaff,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px}
+.pack-wrap{width:100%;max-width:300px;aspect-ratio:2/3;position:relative;cursor:pointer;transition:transform .2s}
+.pack-wrap:active{transform:scale(.96)}
+.pack{width:100%;height:100%;border-radius:18px;background:linear-gradient(145deg,#0f172a,#1e293b 50%,#090d16);border:2px solid #00aaff;box-shadow:0 0 30px rgba(0,170,255,.45),inset 0 0 25px rgba(255,102,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 18px;position:relative;overflow:hidden}
+.pack::before{content:'';position:absolute;top:36px;left:0;right:0;border-top:2px dashed rgba(255,102,0,.8)}
+.pack-tear{font-size:11px;font-weight:800;letter-spacing:2px;color:#fb923c;text-transform:uppercase}
+.pack-logo{text-align:center}
+.pack-logo h1{font-size:28px;font-weight:900;line-height:1.1;text-transform:uppercase;background:linear-gradient(90deg,#38bdf8,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pack-logo p{font-size:12px;color:#94a3b8;margin-top:8px;letter-spacing:1px}
+.pack-tap{background:linear-gradient(90deg,#00aaff,#ff6600);color:#fff;font-size:13px;font-weight:800;padding:10px 20px;border-radius:999px;box-shadow:0 0 18px rgba(255,102,0,.5);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.shake{animation:shake .45s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) scale(1.04)}50%{transform:rotate(5deg) scale(1.06)}75%{transform:rotate(-3deg)}}
+.result-box{display:none;flex-direction:column;align-items:center;width:100%;max-width:320px;animation:pop .5s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:scale(.7) rotateY(90deg)}to{opacity:1;transform:scale(1) rotateY(0)}}
+.scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:pointer}
+.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.5),0 0 28px rgba(255,102,0,.5)}
+.card.is-flipped{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+.btns{display:flex;gap:8px;width:100%;margin-top:14px}
+.btn{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.btn-share{background:linear-gradient(135deg,#00aaff,#ff6600);border:none}
+.btn-again{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid rgba(0,170,255,.4);background:transparent;color:#7dd3fc;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top-brand" id="status">Удар в Руку • Демо-бустер</div>
+<div class="pack-wrap" id="pack-wrap">
+  <div class="pack" id="pack">
+    <div class="pack-tear">✂ ЛИНИЯ ОТРЫВА • СЕЗОН 1</div>
+    <div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>КОЛЛЕКЦИОННЫЙ ПАК<br>1 СЛУЧАЙНАЯ КАРТА</p></div>
+    <div class="pack-tap">⚡ НАЖМИ, ЧТОБЫ ВСКРЫТЬ</div>
+  </div>
+</div>
+<div class="result-box" id="result-box">
+  <div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div>
+  <div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div>
+  <button class="btn-again" id="again-btn">Открыть еще один пак</button>
+</div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const totalCards = 10; // Укажите общее число загруженных карт (сейчас 10)
+const $ = id => document.getElementById(id);
+let currentId = '001';
+$('pack-wrap').onclick = () => {
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
+  $('pack').classList.add('shake');
+  setTimeout(() => {
+    const num = Math.floor(Math.random() * totalCards) + 1;
+    currentId = String(num).padStart(3, '0');
+    $('img-f').src = `${currentId}-front.png`;
+    $('img-b').src = `${currentId}-back.png`;
+    $('card').classList.remove('is-flipped');
+    $('pack-wrap').style.display = 'none';
+    $('pack').classList.remove('shake');
+    $('result-box').style.display = 'flex';
+    $('status').textContent = `УЛОВ: КАРТОЧКА #${currentId}`;
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  }, 450);
+};
+$('flip-btn').onclick = $('scene').onclick = () => $('card').classList.toggle('is-flipped');
+$('again-btn').onclick = () => { $('result-box').style.display = 'none'; $('pack-wrap').style.display = 'block'; $('status').textContent = 'Удар в Руку • Демо-бустер'; };
+$('share-btn').onclick = () => {
+  const text = encodeURIComponent(`🎣 Мне выпала 3D-карточка #${currentId} в «Удар в Руку»! Проверь свой улов в мини-приложении:`);
+  const url = encodeURIComponent('https://t.me');
+  window.open(`https://t.me{url}&text=${text}`, '_blank');
+};
+</script>
+</body>
+</html>
