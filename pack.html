@@ -8,21 +8,26 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#111827 0%,#05070a 100%);font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;padding:16px;overflow:hidden}
-.top-brand{font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(90deg,#00aaff,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px}
-.pack-wrap{width:100%;max-width:300px;aspect-ratio:2/3;position:relative;cursor:pointer;transition:transform .2s}
-.pack-wrap:active{transform:scale(.96)}
-.pack{width:100%;height:100%;border-radius:18px;background:linear-gradient(145deg,#0f172a,#1e293b 50%,#090d16);border:2px solid #00aaff;box-shadow:0 0 30px rgba(0,170,255,.45),inset 0 0 25px rgba(255,102,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 18px;position:relative;overflow:hidden}
-.pack::before{content:'';position:absolute;top:36px;left:0;right:0;border-top:2px dashed rgba(255,102,0,.8)}
-.pack-tear{font-size:11px;font-weight:800;letter-spacing:2px;color:#fb923c;text-transform:uppercase}
-.pack-logo{text-align:center}
-.pack-logo h1{font-size:28px;font-weight:900;line-height:1.1;text-transform:uppercase;background:linear-gradient(90deg,#38bdf8,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top-brand{font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(90deg,#00aaff,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;z-index:10}
+.pack-stage{width:100%;max-width:300px;aspect-ratio:2/3;position:relative;display:flex;align-items:center;justify-content:center}
+.card-inside{position:absolute;inset:6px;border-radius:16px;overflow:hidden;transform:translateY(10px) scale(.92);opacity:0;transition:all .65s cubic-bezier(.22,1,.36,1);box-shadow:0 0 30px rgba(0,170,255,.6),0 0 30px rgba(255,102,0,.6)}
+.card-inside img{width:100%;height:100%;object-fit:cover;display:block}
+.pack-top,.pack-bottom{position:absolute;left:0;right:0;background:linear-gradient(145deg,#0f172a,#1e293b 55%,#090d16);border:2px solid #00aaff;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .5s}
+.pack-top{top:0;height:68px;border-bottom:2px dashed #ff6600;border-radius:18px 18px 0 0;display:flex;align-items:center;justify-content:center;box-shadow:0 -4px 20px rgba(0,170,255,.35);z-index:4;cursor:grab;touch-action:none}
+.pack-bottom{top:68px;bottom:0;border-top:none;border-radius:0 0 18px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 18px;box-shadow:0 10px 30px rgba(0,170,255,.4),inset 0 -10px 25px rgba(255,102,0,.3);z-index:3}
+.tear-hint{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#fb923c;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.tear-bar{position:absolute;bottom:-2px;left:0;height:4px;width:0%;background:linear-gradient(90deg,#00aaff,#ff6600,#fff);box-shadow:0 0 14px #ff6600;z-index:5}
+.pack-logo{text-align:center;margin-top:16px}
+.pack-logo h1{font-size:30px;font-weight:900;line-height:1.05;text-transform:uppercase;background:linear-gradient(90deg,#38bdf8,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .pack-logo p{font-size:12px;color:#94a3b8;margin-top:8px;letter-spacing:1px}
-.pack-tap{background:linear-gradient(90deg,#00aaff,#ff6600);color:#fff;font-size:13px;font-weight:800;padding:10px 20px;border-radius:999px;box-shadow:0 0 18px rgba(255,102,0,.5);animation:pulse 1.6s infinite}
+.swipe-badge{background:rgba(255,102,0,.15);border:1px solid rgba(255,102,0,.6);color:#fdba74;font-size:12px;font-weight:700;padding:8px 16px;border-radius:999px;animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.shake{animation:shake .45s ease-in-out}
-@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) scale(1.04)}50%{transform:rotate(5deg) scale(1.06)}75%{transform:rotate(-3deg)}}
-.result-box{display:none;flex-direction:column;align-items:center;width:100%;max-width:320px;animation:pop .5s cubic-bezier(.22,1,.36,1)}
-@keyframes pop{from{opacity:0;transform:scale(.7) rotateY(90deg)}to{opacity:1;transform:scale(1) rotateY(0)}}
+.torn .pack-top{transform:translate(130%,-45%) rotate(28deg);opacity:0}
+.torn .pack-bottom{transform:translateY(115%) scale(.95);opacity:0}
+.torn .card-inside{opacity:1;transform:translateY(0) scale(1)}
+.flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(0,170,255,.4) 45%,transparent 75%);opacity:0;pointer-events:none;z-index:20;transition:opacity .45s}
+.flash.boom{opacity:1}
+.result-box{display:none;flex-direction:column;align-items:center;width:100%;max-width:320px}
 .scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:pointer}
 .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.5),0 0 28px rgba(255,102,0,.5)}
 .card.is-flipped{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
@@ -36,13 +41,12 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 </style>
 </head>
 <body>
-<div class="top-brand" id="status">Удар в Руку • Демо-бустер</div>
-<div class="pack-wrap" id="pack-wrap">
-  <div class="pack" id="pack">
-    <div class="pack-tear">✂ ЛИНИЯ ОТРЫВА • СЕЗОН 1</div>
-    <div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>КОЛЛЕКЦИОННЫЙ ПАК<br>1 СЛУЧАЙНАЯ КАРТА</p></div>
-    <div class="pack-tap">⚡ НАЖМИ, ЧТОБЫ ВСКРЫТЬ</div>
-  </div>
+<div class="flash" id="flash"></div>
+<div class="top-brand" id="status">Проведи пальцем по линии отрыва</div>
+<div class="pack-stage" id="pack-stage">
+  <div class="card-inside"><img id="peek-img" src=""></div>
+  <div class="pack-top" id="pack-top"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div><div class="tear-bar" id="tear-bar"></div></div>
+  <div class="pack-bottom" id="pack-bottom"><div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>СЕЗОН 1 • ДЕМО-БУСТЕР<br>1 СЛУЧАЙНАЯ КАРТА</p></div><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div>
 </div>
 <div class="result-box" id="result-box">
   <div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div>
@@ -52,32 +56,61 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-const totalCards = 10; // Укажите общее число загруженных карт (сейчас 10)
+const totalCards = 10;
 const $ = id => document.getElementById(id);
-let currentId = '001';
-$('pack-wrap').onclick = () => {
-  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
-  $('pack').classList.add('shake');
+let currentId = '001', isOpen = false, startX = 0, dragging = false;
+function pickCard() {
+  const num = Math.floor(Math.random() * totalCards) + 1;
+  currentId = String(num).padStart(3, '0');
+  $('peek-img').src = $('img-f').src = `${currentId}-front.png`;
+  $('img-b').src = `${currentId}-back.png`;
+}
+function ripOpen() {
+  if (isOpen) return;
+  isOpen = true;
+  $('tear-bar').style.width = '100%';
+  $('flash').classList.add('boom');
+  setTimeout(() => $('flash').classList.remove('boom'), 300);
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  $('pack-stage').classList.add('torn');
+  $('status').textContent = `УЛОВ: КАРТОЧКА #${currentId}`;
   setTimeout(() => {
-    const num = Math.floor(Math.random() * totalCards) + 1;
-    currentId = String(num).padStart(3, '0');
-    $('img-f').src = `${currentId}-front.png`;
-    $('img-b').src = `${currentId}-back.png`;
+    $('pack-stage').style.display = 'none';
     $('card').classList.remove('is-flipped');
-    $('pack-wrap').style.display = 'none';
-    $('pack').classList.remove('shake');
     $('result-box').style.display = 'flex';
-    $('status').textContent = `УЛОВ: КАРТОЧКА #${currentId}`;
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-  }, 450);
-};
+  }, 650);
+}
+const topEl = $('pack-top');
+topEl.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX; });
+window.addEventListener('pointermove', e => {
+  if (!dragging || isOpen) return;
+  const dx = Math.max(0, e.clientX - startX);
+  const pct = Math.min(100, (dx / 180) * 100);
+  $('tear-bar').style.width = pct + '%';
+  topEl.style.transform = `translate(${dx * 0.35}px, ${-dx * 0.08}px) rotate(${dx * 0.05}deg)`;
+  if (tg && tg.HapticFeedback && pct > 20 && pct % 25 < 5) tg.HapticFeedback.selectionChanged();
+  if (pct >= 85) { dragging = false; ripOpen(); }
+});
+window.addEventListener('pointerup', () => {
+  if (!dragging || isOpen) return;
+  dragging = false;
+  if (parseFloat($('tear-bar').style.width) < 85) { $('tear-bar').style.width = '0%'; topEl.style.transform = ''; }
+});
+topEl.onclick = $('pack-bottom').onclick = () => { if (!dragging) ripOpen(); };
 $('flip-btn').onclick = $('scene').onclick = () => $('card').classList.toggle('is-flipped');
-$('again-btn').onclick = () => { $('result-box').style.display = 'none'; $('pack-wrap').style.display = 'block'; $('status').textContent = 'Удар в Руку • Демо-бустер'; };
-$('share-btn').onclick = () => {
-  const text = encodeURIComponent(`🎣 Мне выпала 3D-карточка #${currentId} в «Удар в Руку»! Проверь свой улов в мини-приложении:`);
-  const url = encodeURIComponent('https://t.me');
-  window.open(`https://t.me{url}&text=${text}`, '_blank');
+$('again-btn').onclick = () => {
+  isOpen = false; pickCard();
+  $('tear-bar').style.width = '0%'; topEl.style.transform = '';
+  $('result-box').style.display = 'none';
+  $('pack-stage').classList.remove('torn');
+  $('pack-stage').style.display = 'flex';
+  $('status').textContent = 'Проведи пальцем по линии отрыва';
 };
+$('share-btn').onclick = () => {
+  const text = encodeURIComponent(`🎣 Разорвал бустер «Удар в Руку» и выбил 3D-карточку #${currentId}! Попробуй свой улов:`);
+  window.open(`https://t.me{encodeURIComponent('https://t.me')}&text=${text}`, '_blank');
+};
+pickCard();
 </script>
 </body>
 </html>
