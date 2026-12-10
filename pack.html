@@ -27,9 +27,11 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .torn .card-inside{opacity:1;transform:translateY(0) scale(1)}
 .flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(0,170,255,.4) 45%,transparent 75%);opacity:0;pointer-events:none;z-index:20;transition:opacity .45s}
 .flash.boom{opacity:1}
+.flash.gold{background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(250,204,21,.75) 45%,rgba(245,158,11,.25) 75%)}
 .result-box{display:none;flex-direction:column;align-items:center;width:100%;max-width:320px}
 .scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:pointer}
 .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.5),0 0 28px rgba(255,102,0,.5)}
+.card.rank-s-glow{box-shadow:0 0 38px rgba(250,204,21,.9),0 0 60px rgba(245,158,11,.7)}
 .card.is-flipped{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
 .face img{width:100%;height:100%;object-fit:cover;display:block}
@@ -37,10 +39,10 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .btns{display:flex;gap:8px;width:100%;margin-top:14px}
 .btn{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
 .btn-share{background:linear-gradient(135deg,#00aaff,#ff6600);border:none}
-.timer-box{width:100%;margin-top:10px;padding:11px;border-radius:12px;border:1px solid rgba(0,170,255,.35);background:rgba(15,23,42,.8);color:#94a3b8;font-size:12px;font-weight:700;text-align:center}
-.timer-box span{color:#38bdf8;font-size:14px;font-weight:800;display:block;margin-top:2px}
+.timer-box{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#94a3b8;font-size:12px;font-weight:700;text-align:center}
+.timer-box span{color:#38bdf8;font-variant-numeric:tabular-nums}
 .btn-album{width:100%;max-width:320px;margin-top:12px;padding:11px;border-radius:12px;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.12);color:#fdba74;font-size:13px;font-weight:800;cursor:pointer}
-.modal{position:fixed;inset:0;background:rgba(5,7,10,.94);backdrop-filter:blur(8px);display:none;flex-direction:column;padding:16px;z-index:30;overflow-y:auto}
+.modal{position:fixed;inset:0;background:rgba(5,7,10,.95);backdrop-filter:blur(8px);display:none;flex-direction:column;padding:16px;z-index:30;overflow-y:auto}
 .modal.open{display:flex}
 .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .modal-title{font-size:16px;font-weight:800;color:#fff}
@@ -48,26 +50,68 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:20px}
 .slot{aspect-ratio:2/3;border-radius:12px;background:#0f172a;border:1px solid #1e293b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .slot.unlocked{border-color:#00aaff;box-shadow:0 0 12px rgba(0,170,255,.35);cursor:pointer}
+.slot.unlocked.r-S{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.55)}
 .slot img{width:100%;height:100%;object-fit:cover;display:block}
 .slot-count{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.78);border:1px solid #ff6600;color:#fb923c;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px}
+.slot-rank{position:absolute;bottom:5px;left:5px;background:rgba(0,0,0,.78);font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;color:#e2e8f0}
 .slot-lock{font-size:20px;margin-bottom:4px;opacity:.5}
 .slot-num{font-size:11px;font-weight:700;color:#64748b}
 </style>
 </head>
 <body>
 <div class="flash" id="flash"></div>
-<div class="top-brand" id="status">Проведи пальцем по линии отрыва</div>
-<div class="pack-stage" id="pack-stage"><div class="card-inside"><img id="peek-img" src=""></div><div class="pack-top" id="pack-top"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div><div class="tear-bar" id="tear-bar"></div></div><div class="pack-bottom" id="pack-bottom"><div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>СЕЗОН 1 • ДЕМО-БУСТЕР<br>1 КАРТА В ДЕНЬ</p></div><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div></div>
-<div class="result-box" id="result-box"><div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div><div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div><div class="timer-box" id="timer-box">Следующий бесплатный пак через:<span id="countdown">--:--:--</span></div></div>
-<button class="btn-album" id="open-album">📖 Мой альбом (0 / 10)</button>
-<div class="modal" id="album-modal"><div class="modal-head"><div class="modal-title" id="album-title">Альбом улова (0 / 10)</div><button class="close-btn" id="close-album">✕</button></div><div class="album-grid" id="album-grid"></div></div>
+<div class="top-brand" id="status">Загрузка...</div>
+<div class="pack-stage" id="pack-stage" style="display:none">
+  <div class="card-inside"><img id="peek-img" src=""></div>
+  <div class="pack-top" id="pack-top"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div><div class="tear-bar" id="tear-bar"></div></div>
+  <div class="pack-bottom" id="pack-bottom"><div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>СЕЗОН 1 • БУСТЕР ДНЯ<br>1 СЛУЧАЙНАЯ КАРТА</p></div><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div>
+</div>
+<div class="result-box" id="result-box">
+  <div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div>
+  <div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div>
+  <div class="timer-box" id="timer-box">Следующий пак через: <span id="countdown">--:--:--</span></div>
+</div>
+<button class="btn-album" id="open-album">📖 Мой альбом (0 / 30)</button>
+<div class="modal" id="album-modal"><div class="modal-head"><div class="modal-title" id="album-title">Альбом улова (0 / 30)</div><button class="close-btn" id="close-album">✕</button></div><div class="album-grid" id="album-grid"></div></div>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 var totalCards = 30, currentId = '001', isOpen = false, startX = 0, dragging = false;
-var album = JSON.parse(localStorage.getItem('udar_album') || '{}');
-var lastOpenDate = localStorage.getItem('udar_last_date') || '';
-var lastCardId = localStorage.getItem('udar_last_card') || '';
+
+var cardsData = {
+  '001': { name: 'Барабуля', rank: 'C' },
+  '002': { name: 'Речной окунь', rank: 'C' },
+  '003': { name: 'Серебряный карась', rank: 'C' },
+  '004': { name: 'Судак (клыкастый)', rank: 'A' },
+  '005': { name: 'Шемая (шамайка)', rank: 'B' },
+  '006': { name: 'Обыкновенный таймень', rank: 'S' },
+  '007': { name: 'Голавль (лобастый)', rank: 'B' },
+  '008': { name: 'Плотва (тарань)', rank: 'C' },
+  '009': { name: 'Краснопёрка', rank: 'C' },
+  '010': { name: 'Ёрш обыкновенный', rank: 'C' },
+  '011': { name: 'Жерех (шелеспёр)', rank: 'A' },
+  '012': { name: 'Налим (пресноводный)', rank: 'B' },
+  '013': { name: 'Ёрш-носарь (бирючок)', rank: 'C' },
+  '014': { name: 'Щука (зубастая)', rank: 'A' },
+  '015': { name: 'Сом (обыкновенный)', rank: 'A' },
+  '016': { name: 'Чехонь (сабля)', rank: 'B' },
+  '017': { name: 'Берш (волжский)', rank: 'B' },
+  '018': { name: 'Язь (подъязок)', rank: 'B' },
+  '019': { name: 'Луфарь (морской волк)', rank: 'A' },
+  '020': { name: 'Скорпена (морской ёрш)', rank: 'B' },
+  '021': { name: 'Рыбец (сырть)', rank: 'B' },
+  '022': { name: 'Уклейка (верховодка)', rank: 'C' },
+  '023': { name: 'Елец (серебряный спринтер)', rank: 'B' },
+  '024': { name: 'Русский осётр', rank: 'S' },
+  '025': { name: 'Линь (золотой увалень)', rank: 'B' },
+  '026': { name: 'Синец', rank: 'B' },
+  '027': { name: 'Белоглазка (сопа)', rank: 'B' },
+  '028': { name: 'Камбала-калкан', rank: 'A' },
+  '029': { name: 'Пескарь (обыкновенный)', rank: 'C' },
+  '030': { name: 'Стерлядь', rank: 'S' }
+};
+
+var album = {}, dailyState = { date: '', cardId: '' };
 function $(id) { return document.getElementById(id); }
 
 function getTodayStr() {
@@ -79,69 +123,13 @@ function updateCountdown() {
   var now = new Date();
   var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
   var diff = Math.max(0, tomorrow - now);
-  if (diff === 0 && lastOpenDate !== getTodayStr()) {
-    resetToPack();
-    return;
-  }
   var h = String(Math.floor(diff / 3600000)).padStart(2, '0');
   var m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
   var s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
   $('countdown').textContent = h + ':' + m + ':' + s;
 }
 setInterval(updateCountdown, 1000);
-
-function saveState() {
-  localStorage.setItem('udar_album', JSON.stringify(album));
-  localStorage.setItem('udar_last_date', lastOpenDate);
-  localStorage.setItem('udar_last_card', lastCardId);
-  if (tg && tg.CloudStorage) {
-    tg.CloudStorage.setItem('udar_album', JSON.stringify(album));
-    tg.CloudStorage.setItem('udar_last_date', lastOpenDate);
-    tg.CloudStorage.setItem('udar_last_card', lastCardId);
-  }
-}
-
-function applyDailyLockIfNeeded() {
-  if (lastOpenDate === getTodayStr() && lastCardId) {
-    isOpen = true;
-    currentId = lastCardId;
-    $('img-f').src = currentId + '-front.png';
-    $('img-b').src = currentId + '-back.png';
-    $('card').classList.remove('is-flipped');
-    $('pack-stage').style.display = 'none';
-    $('result-box').style.display = 'flex';
-    $('status').textContent = 'УЛОВ ДНЯ: КАРТОЧКА #' + currentId;
-    updateCountdown();
-  }
-}
-
-function syncFromCloud() {
-  if (tg && tg.CloudStorage) {
-    tg.CloudStorage.getItems(['udar_album', 'udar_last_date', 'udar_last_card'], function(err, vals) {
-      if (!err && vals) {
-        if (vals.udar_album) {
-          var cloudAlbum = JSON.parse(vals.udar_album || '{}');
-          var changed = false;
-          for (var k in cloudAlbum) {
-            if ((cloudAlbum[k] || 0) > (album[k] || 0)) {
-              album[k] = cloudAlbum[k];
-              changed = true;
-            }
-          }
-          if (changed) localStorage.setItem('udar_album', JSON.stringify(album));
-        }
-        if (vals.udar_last_date === getTodayStr() && vals.udar_last_card) {
-          lastOpenDate = vals.udar_last_date;
-          lastCardId = vals.udar_last_card;
-          localStorage.setItem('udar_last_date', lastOpenDate);
-          localStorage.setItem('udar_last_card', lastCardId);
-          applyDailyLockIfNeeded();
-        }
-        updateAlbumUI();
-      }
-    });
-  }
-}
+updateCountdown();
 
 function updateAlbumUI() {
   var unique = Object.keys(album).length;
@@ -150,64 +138,113 @@ function updateAlbumUI() {
   var grid = $('album-grid'); grid.innerHTML = '';
   for (var i = 1; i <= totalCards; i++) {
     (function(num) {
-      var id = String(num).padStart(3, '0'), count = album[id] || 0, div = document.createElement('div');
+      var id = String(num).padStart(3, '0'), count = album[id] || 0, info = cardsData[id], div = document.createElement('div');
       if (count > 0) {
-        div.className = 'slot unlocked';
-        div.innerHTML = '<img src="' + id + '-front.png"><span class="slot-count">x' + count + '</span>';
+        div.className = 'slot unlocked r-' + info.rank;
+        div.innerHTML = '<img src="' + id + '-front.png"><span class="slot-count">x' + count + '</span><span class="slot-rank">РАНГИ ' + info.rank + '</span>'.replace('РАНГИ', 'РАНГ');
         div.onclick = function() {
-          currentId = id; $('img-f').src = id + '-front.png'; $('img-b').src = id + '-back.png';
-          $('card').classList.remove('is-flipped'); $('pack-stage').style.display = 'none';
-          $('result-box').style.display = 'flex'; $('status').textContent = 'КАРТОЧКА #' + id + ' (В КОЛЛЕКЦИИ: ' + count + ')';
+          showCardView(id, '#' + id + ' ' + info.name + ' (РАНГ ' + info.rank + ')');
           $('album-modal').classList.remove('open');
         };
-      } else { div.className = 'slot'; div.innerHTML = '<div class="slot-lock">🔒</div><div class="slot-num">#' + id + '</div>'; }
+      } else {
+        div.className = 'slot';
+        div.innerHTML = '<div class="slot-lock">🔒</div><div class="slot-num">#' + id + '</div>';
+      }
       grid.appendChild(div);
     })(i);
   }
 }
 
-function pickCard() {
-  var num = Math.floor(Math.random() * totalCards) + 1;
-  currentId = String(num).padStart(3, '0');
+function showCardView(id, titleText) {
+  currentId = id;
+  var info = cardsData[id] || { name: '', rank: 'C' };
+  $('img-f').src = id + '-front.png';
+  $('img-b').src = id + '-back.png';
+  $('card').classList.remove('is-flipped');
+  if (info.rank === 'S') $('card').classList.add('rank-s-glow'); else $('card').classList.remove('rank-s-glow');
+  $('pack-stage').style.display = 'none';
+  $('result-box').style.display = 'flex';
+  $('status').textContent = titleText;
+}
+
+function saveAll() {
+  var aStr = JSON.stringify(album), dStr = JSON.stringify(dailyState);
+  localStorage.setItem('udar_album', aStr);
+  localStorage.setItem('udar_daily', dStr);
+  if (tg && tg.CloudStorage) {
+    tg.CloudStorage.setItem('udar_album', aStr);
+    tg.CloudStorage.setItem('udar_daily', dStr);
+  }
+}
+
+function pickWeightedCard() {
+  var roll = Math.random() * 100;
+  var targetRank = roll < 55 ? 'C' : (roll < 83 ? 'B' : (roll < 96 ? 'A' : 'S'));
+  var pool = [];
+  for (var id in cardsData) {
+    if (cardsData[id].rank === targetRank) pool.push(id);
+  }
+  currentId = pool[Math.floor(Math.random() * pool.length)];
   $('peek-img').src = $('img-f').src = currentId + '-front.png';
   $('img-b').src = currentId + '-back.png';
 }
 
-function resetToPack() {
-  isOpen = false;
-  pickCard();
-  $('tear-bar').style.width = '0%';
-  topEl.style.transform = '';
-  $('result-box').style.display = 'none';
-  $('pack-stage').classList.remove('torn');
-  $('pack-stage').style.display = 'flex';
-  $('status').textContent = 'Проведи пальцем по линии отрыва';
-}
-
 function ripOpen() {
-  if (isOpen || lastOpenDate === getTodayStr()) return;
+  if (isOpen) return;
   isOpen = true;
+  var info = cardsData[currentId] || { name: '', rank: 'C' };
   $('tear-bar').style.width = '100%';
+  if (info.rank === 'S') $('flash').classList.add('gold'); else $('flash').classList.remove('gold');
   $('flash').classList.add('boom');
-  setTimeout(function() { $('flash').classList.remove('boom'); }, 300);
+  setTimeout(function() { $('flash').classList.remove('boom'); }, 350);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
   $('pack-stage').classList.add('torn');
+
   album[currentId] = (album[currentId] || 0) + 1;
-  lastOpenDate = getTodayStr();
-  lastCardId = currentId;
-  saveState();
+  dailyState = { date: getTodayStr(), cardId: currentId };
+  saveAll();
   updateAlbumUI();
-  updateCountdown();
-  $('status').textContent = 'УЛОВ ДНЯ: КАРТОЧКА #' + currentId;
+
   setTimeout(function() {
-    $('pack-stage').style.display = 'none';
-    $('card').classList.remove('is-flipped');
-    $('result-box').style.display = 'flex';
+    showCardView(currentId, 'УЛОВ ДНЯ: #' + currentId + ' ' + info.name.toUpperCase() + ' (РАНГ ' + info.rank + ')');
   }, 650);
 }
 
+function initState(rawAlbum, rawDaily) {
+  var localA = JSON.parse(localStorage.getItem('udar_album') || '{}');
+  var cloudA = JSON.parse(rawAlbum || '{}');
+  album = Object.assign({}, localA);
+  for (var k in cloudA) { album[k] = Math.max(album[k] || 0, cloudA[k]); }
+
+  var localD = JSON.parse(localStorage.getItem('udar_daily') || '{}');
+  var cloudD = JSON.parse(rawDaily || '{}');
+  var today = getTodayStr();
+  dailyState = (cloudD.date === today) ? cloudD : ((localD.date === today) ? localD : { date: '', cardId: '' });
+
+  updateAlbumUI();
+  if (dailyState.date === today && dailyState.cardId && cardsData[dailyState.cardId]) {
+    isOpen = true;
+    var info = cardsData[dailyState.cardId];
+    showCardView(dailyState.cardId, 'СЕГОДНЯШНИЙ УЛОВ: #' + dailyState.cardId + ' ' + info.name.toUpperCase() + ' (РАНГ ' + info.rank + ')');
+  } else {
+    isOpen = false;
+    pickWeightedCard();
+    $('pack-stage').style.display = 'flex';
+    $('status').textContent = 'Проведи пальцем по линии отрыва';
+  }
+}
+
+if (tg && tg.CloudStorage) {
+  tg.CloudStorage.getItems(['udar_album', 'udar_daily'], function(err, vals) {
+    if (!err && vals) initState(vals.udar_album, vals.udar_daily);
+    else initState('{}', '{}');
+  });
+} else {
+  initState('{}', '{}');
+}
+
 var topEl = $('pack-top');
-topEl.onpointerdown = function(e) { if (!isOpen) { dragging = true; startX = e.clientX; } };
+topEl.onpointerdown = function(e) { dragging = true; startX = e.clientX; };
 window.onpointermove = function(e) {
   if (!dragging || isOpen) return;
   var dx = Math.max(0, e.clientX - startX), pct = Math.min(100, (dx / 180) * 100);
@@ -219,19 +256,15 @@ window.onpointerup = function() {
   if (!dragging || isOpen) return; dragging = false;
   if (parseFloat($('tear-bar').style.width) < 85) { $('tear-bar').style.width = '0%'; topEl.style.transform = ''; }
 };
-topEl.onclick = $('pack-bottom').onclick = function() { if (!dragging && !isOpen) ripOpen(); };
+topEl.onclick = $('pack-bottom').onclick = function() { if (!dragging) ripOpen(); };
 $('flip-btn').onclick = $('scene').onclick = function() { $('card').classList.toggle('is-flipped'); };
 $('open-album').onclick = function() { $('album-modal').classList.add('open'); };
 $('close-album').onclick = function() { $('album-modal').classList.remove('open'); };
 $('share-btn').onclick = function() {
-  var text = encodeURIComponent('🎣 Собрал уже ' + Object.keys(album).length + ' из ' + totalCards + ' карточек в «Удар в Руку»! Забери свой дневной бустер:');
+  var info = cardsData[currentId] || { name: '', rank: 'C' };
+  var text = encodeURIComponent('🎣 Выбил карту #' + currentId + ' ' + info.name + ' (Ранг ' + info.rank + ')! Собрано ' + Object.keys(album).length + ' из ' + totalCards + ' в «Удар в Руку»:');
   window.open('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/udarvruku_pack_bot/pack') + '&text=' + text, '_blank');
 };
-
-updateAlbumUI();
-pickCard();
-applyDailyLockIfNeeded();
-syncFromCloud();
 </script>
 </body>
 </html>
