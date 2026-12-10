@@ -56,27 +56,44 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 <body>
 <div class="flash" id="flash"></div>
 <div class="top-brand" id="status">Проведи пальцем по линии отрыва</div>
-<div class="pack-stage" id="pack-stage">
-  <div class="card-inside"><img id="peek-img" src=""></div>
-  <div class="pack-top" id="pack-top"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div><div class="tear-bar" id="tear-bar"></div></div>
-  <div class="pack-bottom" id="pack-bottom"><div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>СЕЗОН 1 • ДЕМО-БУСТЕР<br>1 СЛУЧАЙНАЯ КАРТА</p></div><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div>
-</div>
-<div class="result-box" id="result-box">
-  <div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div>
-  <div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div>
-  <button class="btn-again" id="again-btn">Открыть еще один пак</button>
-</div>
+<div class="pack-stage" id="pack-stage"><div class="card-inside"><img id="peek-img" src=""></div><div class="pack-top" id="pack-top"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div><div class="tear-bar" id="tear-bar"></div></div><div class="pack-bottom" id="pack-bottom"><div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>СЕЗОН 1 • ДЕМО-БУСТЕР<br>1 СЛУЧАЙНАЯ КАРТА</p></div><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div></div>
+<div class="result-box" id="result-box"><div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div><div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div><button class="btn-again" id="again-btn">Открыть еще один пак</button></div>
 <button class="btn-album" id="open-album">📖 Мой альбом (0 / 10)</button>
-<div class="modal" id="album-modal">
-  <div class="modal-head"><div class="modal-title" id="album-title">Альбом улова (0 / 10)</div><button class="close-btn" id="close-album">✕</button></div>
-  <div class="album-grid" id="album-grid"></div>
-</div>
+<div class="modal" id="album-modal"><div class="modal-head"><div class="modal-title" id="album-title">Альбом улова (0 / 10)</div><button class="close-btn" id="close-album">✕</button></div><div class="album-grid" id="album-grid"></div></div>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-var totalCards = 30, currentId = '001', isOpen = false, startX = 0, dragging = false;
+var totalCards = 10, currentId = '001', isOpen = false, startX = 0, dragging = false;
 var album = JSON.parse(localStorage.getItem('udar_album') || '{}');
 function $(id) { return document.getElementById(id); }
+
+function loadCloudAlbum() {
+  if (tg && tg.CloudStorage) {
+    tg.CloudStorage.getItem('udar_album', function(err, val) {
+      if (!err && val) {
+        try {
+          var cloudData = JSON.parse(val);
+          for (var k in cloudData) {
+            album[k] = Math.max(album[k] || 0, cloudData[k]);
+          }
+          localStorage.setItem('udar_album', JSON.stringify(album));
+        } catch(e) {}
+      }
+      updateAlbumUI();
+    });
+  } else {
+    updateAlbumUI();
+  }
+}
+
+function saveAlbum() {
+  var str = JSON.stringify(album);
+  localStorage.setItem('udar_album', str);
+  if (tg && tg.CloudStorage) {
+    tg.CloudStorage.setItem('udar_album', str);
+  }
+}
+
 function updateAlbumUI() {
   var unique = Object.keys(album).length;
   $('open-album').textContent = '📖 Мой альбом (' + unique + ' / ' + totalCards + ')';
@@ -99,21 +116,26 @@ function updateAlbumUI() {
     })(i);
   }
 }
+
 function pickCard() {
   var num = Math.floor(Math.random() * totalCards) + 1;
   currentId = String(num).padStart(3, '0');
   $('peek-img').src = $('img-f').src = currentId + '-front.png';
   $('img-b').src = currentId + '-back.png';
 }
+
 function ripOpen() {
   if (isOpen) return; isOpen = true; $('tear-bar').style.width = '100%'; $('flash').classList.add('boom');
   setTimeout(function() { $('flash').classList.remove('boom'); }, 300);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-  $('pack-stage').classList.add('torn'); album[currentId] = (album[currentId] || 0) + 1;
-  localStorage.setItem('udar_album', JSON.stringify(album)); updateAlbumUI();
+  $('pack-stage').classList.add('torn');
+  album[currentId] = (album[currentId] || 0) + 1;
+  saveAlbum();
+  updateAlbumUI();
   $('status').textContent = 'НОВЫЙ УЛОВ: КАРТОЧКА #' + currentId;
   setTimeout(function() { $('pack-stage').style.display = 'none'; $('card').classList.remove('is-flipped'); $('result-box').style.display = 'flex'; }, 650);
 }
+
 var topEl = $('pack-top');
 topEl.onpointerdown = function(e) { dragging = true; startX = e.clientX; };
 window.onpointermove = function(e) {
@@ -140,7 +162,8 @@ $('share-btn').onclick = function() {
   var text = encodeURIComponent('🎣 Собрал уже ' + Object.keys(album).length + ' из ' + totalCards + ' карточек в «Удар в Руку»! Проверь свой улов:');
   window.open('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/udarvruku_pack_bot/pack') + '&text=' + text, '_blank');
 };
-updateAlbumUI(); pickCard();
+loadCloudAlbum();
+pickCard();
 </script>
 </body>
 </html>
