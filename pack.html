@@ -26,22 +26,21 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .torn .pack-bottom{transform:translateY(115%) scale(.95);opacity:0}
 .torn .card-inside{opacity:1;transform:translateY(0) scale(1)}
 .flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(0,170,255,.4) 45%,transparent 75%);opacity:0;pointer-events:none;z-index:20;transition:opacity .45s}
+.flash.gold{background:radial-gradient(circle,rgba(255,250,210,.95) 0%,rgba(255,190,0,.55) 45%,transparent 75%)}
 .flash.boom{opacity:1}
-.flash.gold{background:radial-gradient(circle,rgba(255,250,210,.95) 0%,rgba(255,180,0,.55) 45%,transparent 75%)}
 .result-box{display:none;flex-direction:column;align-items:center;width:100%;max-width:320px}
-.scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:pointer}
-.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.5),0 0 28px rgba(255,102,0,.5)}
-.card.rank-S{box-shadow:0 0 36px rgba(255,215,0,.85),0 0 24px rgba(255,140,0,.75)}
-.card.is-flipped{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+.scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:grab;touch-action:none}
+.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .55s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.5),0 0 28px rgba(255,102,0,.5)}
+.card.rank-s{box-shadow:0 0 36px rgba(255,204,0,.85),0 0 18px rgba(255,136,0,.75)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
-.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
 .btns{display:flex;gap:8px;width:100%;margin-top:14px}
 .btn{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
 .btn-share{background:linear-gradient(135deg,#00aaff,#ff6600);border:none}
-.timer-box{width:100%;margin-top:10px;padding:10px;border-radius:12px;border:1px solid rgba(0,170,255,.35);background:rgba(15,23,42,.8);color:#7dd3fc;font-size:12px;font-weight:700;text-align:center}
-.btn-buy{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:none;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 0 18px rgba(245,158,11,.45)}
-.btn-buy:disabled{opacity:.6;cursor:wait}
+.timer-box{width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,170,255,.35);background:rgba(15,23,42,.85);color:#7dd3fc;font-size:12px;font-weight:700;text-align:center}
+.btn-stars{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 18px rgba(245,158,11,.4)}
+.btn-stars:disabled{opacity:.6;cursor:wait}
 .btn-album{width:100%;max-width:320px;margin-top:12px;padding:11px;border-radius:12px;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.12);color:#fdba74;font-size:13px;font-weight:800;cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(5,7,10,.94);backdrop-filter:blur(8px);display:none;flex-direction:column;padding:16px;z-index:30;overflow-y:auto}
 .modal.open{display:flex}
@@ -49,219 +48,330 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .modal-title{font-size:16px;font-weight:800;color:#fff}
 .close-btn{background:rgba(255,255,255,.12);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer}
 .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:20px}
-.slot{aspect-ratio:2/3;border-radius:12px;background:#0f172a;border:1px solid #1e293b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:4px;text-align:center}
-.slot.unlocked{border-color:#00aaff;box-shadow:0 0 12px rgba(0,170,255,.35);cursor:pointer;padding:0}
-.slot.unlocked.rank-S{border-color:#ffd700;box-shadow:0 0 14px rgba(255,215,0,.6)}
+.slot{aspect-ratio:2/3;border-radius:12px;background:#0f172a;border:1px solid #1e293b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.slot.unlocked{border-color:#00aaff;box-shadow:0 0 12px rgba(0,170,255,.35);cursor:pointer}
 .slot img{width:100%;height:100%;object-fit:cover;display:block}
 .slot-count{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.78);border:1px solid #ff6600;color:#fb923c;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px}
-.slot-rank{position:absolute;top:5px;left:5px;background:rgba(0,0,0,.78);color:#fff;font-size:10px;font-weight:900;padding:2px 5px;border-radius:5px}
-.slot-lock{font-size:18px;margin-bottom:4px;opacity:.5}
+.slot-lock{font-size:20px;margin-bottom:4px;opacity:.5}
 .slot-num{font-size:11px;font-weight:700;color:#64748b}
 </style>
 </head>
 <body>
 <div class="flash" id="flash"></div>
-<div class="top-brand" id="status">Загрузка...</div>
-<div class="pack-stage" id="pack-stage" style="display:none"><div class="card-inside"><img id="peek-img" src=""></div><div class="pack-top" id="pack-top"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div><div class="tear-bar" id="tear-bar"></div></div><div class="pack-bottom" id="pack-bottom"><div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>КОЛЛЕКЦИОННЫЙ БУСТЕР<br>1 СЛУЧАЙНАЯ КАРТА</p></div><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div></div>
-<div class="result-box" id="result-box"><div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div><div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div><div class="timer-box" id="timer-box">Следующий бесплатный пак через 00:00:00</div><button class="btn-buy" id="buy-btn">⭐ Открыть ещё пак за 25 Stars</button></div>
+<div class="top-brand" id="status">Проведи пальцем по линии отрыва</div>
+<div class="pack-stage" id="pack-stage"><div class="card-inside"><img id="peek-img" src=""></div><div class="pack-top" id="pack-top"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div><div class="tear-bar" id="tear-bar"></div></div><div class="pack-bottom" id="pack-bottom"><div class="pack-logo"><h1>УДАР<br>В РУКУ</h1><p>КОЛЛЕКЦИОННЫЙ БУСТЕР<br>1 СЛУЧАЙНАЯ КАРТА</p></div><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div></div>
+<div class="result-box" id="result-box">
+  <div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div>
+  <div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div>
+  <div class="timer-box" id="timer-box">⏳ Следующий бесплатный пак через 00:00:00</div>
+  <button class="btn-stars" id="stars-btn">⭐ Открыть ещё пак за 25 Stars</button>
+</div>
 <button class="btn-album" id="open-album">📖 Мой альбом (0 / 30)</button>
 <div class="modal" id="album-modal"><div class="modal-head"><div class="modal-title" id="album-title">Альбом улова (0 / 30)</div><button class="close-btn" id="close-album">✕</button></div><div class="album-grid" id="album-grid"></div></div>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzKWYMEVwcK095tDTSlLFnBwKxfIA8JsFCVhFGQld7iK_uiGvYwCKVcnNBWoWgHSnC/exec';
-var CARDS = {
-  '001':{n:'Барабуля',r:'C'},'002':{n:'Речной окунь',r:'C'},'003':{n:'Серебряный карась',r:'C'},
-  '004':{n:'Судак',r:'A'},'005':{n:'Шемая',r:'B'},'006':{n:'Обыкновенный таймень',r:'S'},
-  '007':{n:'Голавль',r:'B'},'008':{n:'Плотва (тарань)',r:'C'},'009':{n:'Краснопёрка',r:'C'},
-  '010':{n:'Ёрш обыкновенный',r:'C'},'011':{n:'Жерех',r:'A'},'012':{n:'Налим',r:'B'},
-  '013':{n:'Ёрш-носарь',r:'C'},'014':{n:'Щука',r:'A'},'015':{n:'Сом обыкновенный',r:'A'},
-  '016':{n:'Чехонь',r:'B'},'017':{n:'Берш',r:'B'},'018':{n:'Язь',r:'B'},
-  '019':{n:'Луфарь',r:'A'},'020':{n:'Скорпена',r:'B'},'021':{n:'Кефаль-лобан',r:'B'},
-  '022':{n:'Бычок-кругляк',r:'C'},'023':{n:'Белый амур',r:'A'},'024':{n:'Русский осётр',r:'S'},
-  '025':{n:'Толстолобик',r:'B'},'026':{n:'Сазан',r:'A'},'027':{n:'Лещ',r:'B'},
-  '028':{n:'Линь',r:'B'},'029':{n:'Пескарь',r:'C'},'030':{n:'Стерлядь',r:'S'}
+
+var INVOICE_URL = 'https://script.google.com/macros/s/AKfycbyzKWYMEVwcK095tDTSlLFnBwKxfIA8JsFCVhFGQld7iK_uiGvYwCKVcnNBWoWgHSnC/exec';
+
+var cardsData = {
+  '001': { name: 'Барабуля', rank: 'C' },
+  '002': { name: 'Речной окунь', rank: 'C' },
+  '003': { name: 'Серебряный карась', rank: 'C' },
+  '004': { name: 'Судак', rank: 'A' },
+  '005': { name: 'Шемая', rank: 'B' },
+  '006': { name: 'Обыкновенный таймень', rank: 'S' },
+  '007': { name: 'Голавль', rank: 'B' },
+  '008': { name: 'Плотва', rank: 'C' },
+  '009': { name: 'Краснопёрка', rank: 'C' },
+  '010': { name: 'Ёрш обыкновенный', rank: 'C' },
+  '011': { name: 'Жерех', rank: 'A' },
+  '012': { name: 'Налим', rank: 'B' },
+  '013': { name: 'Ёрш-носарь', rank: 'C' },
+  '014': { name: 'Щука', rank: 'A' },
+  '015': { name: 'Сом', rank: 'A' },
+  '016': { name: 'Чехонь', rank: 'B' },
+  '017': { name: 'Берш', rank: 'B' },
+  '018': { name: 'Язь', rank: 'B' },
+  '019': { name: 'Луфарь', rank: 'A' },
+  '020': { name: 'Скорпена', rank: 'B' },
+  '021': { name: 'Сарган', rank: 'B' },
+  '022': { name: 'Бычок-кругляк', rank: 'C' },
+  '023': { name: 'Пескарь', rank: 'C' },
+  '024': { name: 'Русский осётр', rank: 'S' },
+  '025': { name: 'Пеленгас', rank: 'B' },
+  '026': { name: 'Ставрида', rank: 'C' },
+  '027': { name: 'Толстолобик', rank: 'B' },
+  '028': { name: 'Белый амур', rank: 'B' },
+  '029': { name: 'Уклейка', rank: 'C' },
+  '030': { name: 'Стерлядь', rank: 'S' }
 };
-var WEIGHTS = {C:55,B:28,A:13,S:4}, totalCards = 30;
+
+var allIds = Object.keys(cardsData);
+var totalCards = allIds.length;
+var rankWeights = { C: 55, B: 28, A: 13, S: 4 };
+
 var currentId = '001', isOpen = false, startX = 0, dragging = false;
-var state = {album:{},lastDate:'',todayId:'001',extraPacks:0};
+var cardAngle = 0, cardDragging = false, cardStartX = 0, cardStartAngle = 0, cardMoved = false;
+var state = { album: {}, lastDate: '', todayId: '' };
+
 function $(id) { return document.getElementById(id); }
-function getToday() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+function getTodayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function setCardRotation(deg, animate) {
+  var card = $('card');
+  card.style.transition = animate ? 'transform .55s cubic-bezier(.22,1,.36,1)' : 'none';
+  card.style.transform = 'rotateY(' + deg + 'deg)';
+  card.style.webkitTransform = 'rotateY(' + deg + 'deg)';
+}
+
 function saveState() {
   var raw = JSON.stringify(state);
   try { localStorage.setItem('udar_state', raw); } catch (e) {}
-  if (tg && tg.CloudStorage) { try { tg.CloudStorage.setItem('udar_state', raw); } catch (e) {} }
-}
-function loadState(cb) {
-  var local = {};
-  try { local = JSON.parse(localStorage.getItem('udar_state') || '{}'); } catch (e) {}
   if (tg && tg.CloudStorage) {
-    try {
-      tg.CloudStorage.getItems(['udar_state', 'udar_album'], function(err, res) {
-        var cloud = {};
-        if (!err && res) {
-          try { cloud = JSON.parse(res.udar_state || '{}'); } catch (e) {}
-          var oldA = {};
-          try { oldA = JSON.parse(res.udar_album || '{}'); } catch (e) {}
-          if (!cloud.album) cloud.album = {};
-          for (var k in oldA) { cloud.album[k] = Math.max(cloud.album[k] || 0, oldA[k]); }
-        }
-        state.album = Object.assign({}, local.album || {}, cloud.album || {});
-        for (var id in state.album) { state.album[id] = Math.max((local.album && local.album[id]) || 0, (cloud.album && cloud.album[id]) || 0); }
-        state.lastDate = (cloud.lastDate && cloud.lastDate >= (local.lastDate || '')) ? cloud.lastDate : (local.lastDate || '');
-        state.todayId = (cloud.lastDate === state.lastDate && cloud.todayId) ? cloud.todayId : (local.todayId || '001');
-        state.extraPacks = Math.max(local.extraPacks || 0, cloud.extraPacks || 0);
-        saveState(); cb();
-      });
-      return;
-    } catch (e) {}
+    try { tg.CloudStorage.setItem('udar_state', raw); } catch (e) {}
   }
-  state = Object.assign(state, local); cb();
 }
+
+function mergeParsed(raw) {
+  if (!raw) return;
+  try {
+    var parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      var srcAlbum = parsed.album || (!parsed.lastDate ? parsed : {});
+      for (var k in srcAlbum) {
+        if (cardsData[k]) state.album[k] = Math.max(state.album[k] || 0, Number(srcAlbum[k]) || 0);
+      }
+      if (parsed.lastDate && parsed.lastDate >= state.lastDate) {
+        state.lastDate = parsed.lastDate;
+        if (parsed.todayId) state.todayId = parsed.todayId;
+      }
+    }
+  } catch (e) {}
+}
+
+function showCard(id, prefix) {
+  currentId = id;
+  var info = cardsData[id] || { name: 'Трофей', rank: 'C' };
+  $('img-f').src = id + '-front.png';
+  $('img-b').src = id + '-back.png';
+  cardAngle = 0;
+  setCardRotation(0, false);
+  if (info.rank === 'S') $('card').classList.add('rank-s');
+  else $('card').classList.remove('rank-s');
+  $('pack-stage').style.display = 'none';
+  $('result-box').style.display = 'flex';
+  $('status').textContent = (prefix ? prefix + ': ' : '') + '#' + id + ' ' + info.name + ' [' + info.rank + ']';
+}
+
+function showPackReady(label) {
+  isOpen = false;
+  pickCard();
+  $('tear-bar').style.width = '0%';
+  $('pack-top').style.transform = '';
+  $('result-box').style.display = 'none';
+  $('pack-stage').classList.remove('torn');
+  $('pack-stage').style.display = 'flex';
+  $('status').textContent = label || 'Проведи пальцем по линии отрыва';
+}
+
+function applyState() {
+  updateAlbumUI();
+  var today = getTodayStr();
+  if (state.lastDate === today && state.todayId) {
+    isOpen = true;
+    showCard(state.todayId, 'УЛОВ ДНЯ');
+  } else {
+    showPackReady('Проведи пальцем по линии отрыва');
+  }
+}
+
+function loadState() {
+  mergeParsed(localStorage.getItem('udar_state'));
+  mergeParsed(localStorage.getItem('udar_album'));
+  if (tg && tg.CloudStorage) {
+    tg.CloudStorage.getItems(['udar_state', 'udar_album'], function(err, values) {
+      if (!err && values) {
+        mergeParsed(values.udar_album);
+        mergeParsed(values.udar_state);
+      }
+      saveState();
+      applyState();
+    });
+  } else {
+    applyState();
+  }
+}
+
 function updateAlbumUI() {
   var unique = Object.keys(state.album).length;
   $('open-album').textContent = '📖 Мой альбом (' + unique + ' / ' + totalCards + ')';
   $('album-title').textContent = 'Альбом улова (' + unique + ' / ' + totalCards + ')';
-  var grid = $('album-grid'); grid.innerHTML = '';
-  for (var i = 1; i <= totalCards; i++) {
-    (function(num) {
-      var id = String(num).padStart(3, '0'), info = CARDS[id] || {n:'',r:'C'}, count = state.album[id] || 0, div = document.createElement('div');
+  var grid = $('album-grid');
+  grid.innerHTML = '';
+  for (var i = 0; i < allIds.length; i++) {
+    (function(id) {
+      var count = state.album[id] || 0;
+      var div = document.createElement('div');
       if (count > 0) {
-        div.className = 'slot unlocked rank-' + info.r;
-        div.innerHTML = '<img src="' + id + '-front.png"><span class="slot-rank">' + info.r + '</span><span class="slot-count">x' + count + '</span>';
+        div.className = 'slot unlocked';
+        div.innerHTML = '<img src="' + id + '-front.png"><span class="slot-count">x' + count + '</span>';
         div.onclick = function() {
-          showCard(id, '#' + id + ' ' + info.n + ' [' + info.r + '] (В альбоме: ' + count + ')');
+          showCard(id, 'В КОЛЛЕКЦИИ (' + count + ')');
           $('album-modal').classList.remove('open');
         };
       } else {
         div.className = 'slot';
-        div.innerHTML = '<div class="slot-lock">🔒</div><div class="slot-num">#' + id + ' [' + info.r + ']</div>';
+        div.innerHTML = '<div class="slot-lock">🔒</div><div class="slot-num">#' + id + '</div>';
       }
       grid.appendChild(div);
-    })(i);
+    })(allIds[i]);
   }
 }
-function pickWeightedCard() {
-  var pool = [];
-  for (var id in CARDS) {
-    var w = WEIGHTS[CARDS[id].r] || 10;
-    for (var j = 0; j < w; j++) pool.push(id);
-  }
+
+function pickCard() {
+  var r = Math.random() * 100;
+  var chosenRank = 'C';
+  if (r < rankWeights.S) chosenRank = 'S';
+  else if (r < rankWeights.S + rankWeights.A) chosenRank = 'A';
+  else if (r < rankWeights.S + rankWeights.A + rankWeights.B) chosenRank = 'B';
+
+  var pool = allIds.filter(function(id) { return cardsData[id].rank === chosenRank; });
+  if (!pool.length) pool = allIds;
   currentId = pool[Math.floor(Math.random() * pool.length)];
-  $('peek-img').src = $('img-f').src = currentId + '-front.png';
-  $('img-b').src = currentId + '-back.png';
+  $('peek-img').src = currentId + '-front.png';
 }
-function showCard(id, label) {
-  currentId = id;
-  var info = CARDS[id] || {n:'',r:'C'};
-  $('img-f').src = id + '-front.png';
-  $('img-b').src = id + '-back.png';
-  $('card').className = 'card rank-' + info.r;
-  $('pack-stage').style.display = 'none';
-  $('result-box').style.display = 'flex';
-  $('status').textContent = label || ('УЛОВ: #' + id + ' ' + info.n + ' [' + info.r + ']');
-}
-function resetPackUI(isBonus) {
-  isOpen = false;
-  pickWeightedCard();
-  $('tear-bar').style.width = '0%';
-  topEl.style.transform = '';
-  $('result-box').style.display = 'none';
-  $('pack-stage').classList.remove('torn');
-  $('pack-stage').style.display = 'flex';
-  $('status').textContent = isBonus ? '⚡ Бонусный пак! Проведи по линии' : 'Проведи пальцем по линии отрыва';
-}
+
 function ripOpen() {
   if (isOpen) return;
   isOpen = true;
-  var info = CARDS[currentId] || {n:'',r:'C'};
+  var info = cardsData[currentId] || { name: 'Трофей', rank: 'C' };
   $('tear-bar').style.width = '100%';
-  $('flash').className = info.r === 'S' ? 'flash boom gold' : 'flash boom';
-  setTimeout(function() { $('flash').classList.remove('boom'); }, 350);
+  if (info.rank === 'S') $('flash').classList.add('gold');
+  else $('flash').classList.add('boom');
+  if (info.rank === 'S') $('flash').classList.add('boom');
+  setTimeout(function() { $('flash').classList.remove('boom', 'gold'); }, 380);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
   $('pack-stage').classList.add('torn');
+
   state.album[currentId] = (state.album[currentId] || 0) + 1;
-  if (state.extraPacks > 0) { state.extraPacks--; }
-  state.lastDate = getToday();
+  state.lastDate = getTodayStr();
   state.todayId = currentId;
   saveState();
   updateAlbumUI();
+
+  $('status').textContent = 'НОВЫЙ УЛОВ: #' + currentId + ' ' + info.name + ' [' + info.rank + ']';
   setTimeout(function() {
-    showCard(currentId, 'НОВЫЙ УЛОВ: #' + currentId + ' ' + info.n + ' [' + info.r + ']');
-    if (state.extraPacks > 0) {
-      setTimeout(function() { resetPackUI(true); }, 2500);
-    }
+    showCard(currentId, 'НОВЫЙ УЛОВ');
   }, 650);
 }
-function updateCountdown() {
-  var now = new Date(), tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  var diff = Math.max(0, Math.floor((tom - now) / 1000));
-  var h = String(Math.floor(diff / 3600)).padStart(2, '0'), m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0'), s = String(diff % 60).padStart(2, '0');
-  $('timer-box').textContent = 'Следующий бесплатный пак через ' + h + ':' + m + ':' + s;
-  if (diff === 0 && state.lastDate !== getToday() && !isOpen) { resetPackUI(false); }
-}
+
 var topEl = $('pack-top');
 topEl.onpointerdown = function(e) { dragging = true; startX = e.clientX; };
-window.onpointermove = function(e) {
-  if (!dragging || isOpen) return;
-  var dx = Math.max(0, e.clientX - startX), pct = Math.min(100, (dx / 180) * 100);
-  $('tear-bar').style.width = pct + '%';
-  topEl.style.transform = 'translate(' + (dx * 0.35) + 'px,' + (-dx * 0.08) + 'px) rotate(' + (dx * 0.05) + 'deg)';
-  if (pct >= 85) { dragging = false; ripOpen(); }
+window.addEventListener('pointermove', function(e) {
+  if (dragging && !isOpen) {
+    var dx = Math.max(0, e.clientX - startX), pct = Math.min(100, (dx / 180) * 100);
+    $('tear-bar').style.width = pct + '%';
+    topEl.style.transform = 'translate(' + (dx * 0.35) + 'px,' + (-dx * 0.08) + 'px) rotate(' + (dx * 0.05) + 'deg)';
+    if (pct >= 85) { dragging = false; ripOpen(); }
+  }
+  if (cardDragging) {
+    var cdx = e.clientX - cardStartX;
+    if (Math.abs(cdx) > 5) cardMoved = true;
+    cardAngle = cardStartAngle + (cdx * 0.65);
+    setCardRotation(cardAngle, false);
+  }
+});
+window.addEventListener('pointerup', function() {
+  if (dragging && !isOpen) {
+    dragging = false;
+    if (parseFloat($('tear-bar').style.width) < 85) { $('tear-bar').style.width = '0%'; topEl.style.transform = ''; }
+  }
+  if (cardDragging) {
+    cardDragging = false;
+    if (!cardMoved) {
+      cardAngle = (Math.round(cardAngle / 180) * 180) + 180;
+    } else {
+      cardAngle = Math.round(cardAngle / 180) * 180;
+    }
+    setCardRotation(cardAngle, true);
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  }
+});
+
+var sceneEl = $('scene');
+sceneEl.onpointerdown = function(e) {
+  cardDragging = true;
+  cardMoved = false;
+  cardStartX = e.clientX;
+  cardStartAngle = cardAngle;
 };
-window.onpointerup = function() {
-  if (!dragging || isOpen) return; dragging = false;
-  if (parseFloat($('tear-bar').style.width) < 85) { $('tear-bar').style.width = '0%'; topEl.style.transform = ''; }
-};
+
 topEl.onclick = $('pack-bottom').onclick = function() { if (!dragging) ripOpen(); };
-$('flip-btn').onclick = $('scene').onclick = function() { $('card').classList.toggle('is-flipped'); };
-$('open-album').onclick = function() { $('album-modal').classList.add('open'); };
-$('close-album').onclick = function() { $('album-modal').classList.remove('open'); };
-$('share-btn').onclick = function() {
-  var info = CARDS[currentId] || {n:'',r:'C'};
-  var text = encodeURIComponent('🎣 Выбил карту #' + currentId + ' ' + info.n + ' [' + info.r + '] в «Удар в Руку»! Собрано ' + Object.keys(state.album).length + '/' + totalCards + '. Испытай удачу:');
-  window.open('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/udarvruku_pack_bot/pack') + '&text=' + text, '_blank');
+$('flip-btn').onclick = function() {
+  cardAngle = (Math.round(cardAngle / 180) * 180) + 180;
+  setCardRotation(cardAngle, true);
 };
-$('buy-btn').onclick = function() {
-  var btn = $('buy-btn');
+
+$('stars-btn').onclick = function() {
+  var btn = $('stars-btn');
+  if (!tg || !tg.openInvoice) {
+    alert('Оплата Звёздами работает внутри Telegram!');
+    return;
+  }
   btn.disabled = true;
-  btn.textContent = '⏳ Создаём счёт в Stars...';
-  fetch(SCRIPT_URL)
+  btn.textContent = '⏳ Создаём счёт...';
+  fetch(INVOICE_URL)
     .then(function(r) { return r.json(); })
     .then(function(data) {
       btn.disabled = false;
       btn.textContent = '⭐ Открыть ещё пак за 25 Stars';
-      if (data && data.ok && data.result && tg && tg.openInvoice) {
+      if (data && data.ok && data.result) {
         tg.openInvoice(data.result, function(status) {
           if (status === 'paid') {
-            state.extraPacks = (state.extraPacks || 0) + 1;
-            saveState();
-            resetPackUI(true);
+            showPackReady('БОНУСНЫЙ ПАК ОПЛАЧЕН! СВАЙПАЙ');
           }
         });
       } else {
-        alert('Не удалось открыть окно оплаты. Проверьте, что приложение запущено внутри Telegram.');
+        alert('Не удалось создать счёт. Проверьте настройки бота.');
       }
     })
     .catch(function() {
       btn.disabled = false;
       btn.textContent = '⭐ Открыть ещё пак за 25 Stars';
-      alert('Ошибка соединения со службой оплаты. Попробуйте ещё раз.');
+      alert('Ошибка соединения с сервером оплаты.');
     });
 };
-loadState(function() {
-  updateAlbumUI();
-  updateCountdown();
-  setInterval(updateCountdown, 1000);
-  if (state.extraPacks > 0) {
-    resetPackUI(true);
-  } else if (state.lastDate === getToday() && state.todayId) {
-    var info = CARDS[state.todayId] || {n:'',r:'C'};
-    showCard(state.todayId, 'СЕГОДНЯШНИЙ УЛОВ: #' + state.todayId + ' ' + info.n + ' [' + info.r + ']');
-  } else {
-    resetPackUI(false);
+
+$('open-album').onclick = function() { $('album-modal').classList.add('open'); };
+$('close-album').onclick = function() { $('album-modal').classList.remove('open'); };
+$('share-btn').onclick = function() {
+  var info = cardsData[currentId] || { name: 'Трофей', rank: 'C' };
+  var text = encodeURIComponent('🎣 Выбил карту #' + currentId + ' ' + info.name + ' [' + info.rank + '] в «Удар в Руку»! Собрано ' + Object.keys(state.album).length + ' из ' + totalCards + '. Проверь свой улов:');
+  window.open('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/udarvruku_pack_bot/pack') + '&text=' + text, '_blank');
+};
+
+function updateTimer() {
+  var now = new Date();
+  var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+  var diff = Math.max(0, Math.floor((next - now) / 1000));
+  if (diff === 0 && state.lastDate !== getTodayStr()) {
+    applyState();
+    return;
   }
-});
+  var h = String(Math.floor(diff / 3600)).padStart(2, '0');
+  var m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+  var s = String(diff % 60).padStart(2, '0');
+  $('timer-box').textContent = '⏳ Новый бесплатный пак через ' + h + ':' + m + ':' + s;
+}
+
+setInterval(updateTimer, 1000);
+updateTimer();
+loadState();
 </script>
 </body>
 </html>
