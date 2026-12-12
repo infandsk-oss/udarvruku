@@ -7,65 +7,68 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#111827 0%,#05070a 100%);font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;padding:14px;overflow-x:hidden}
-.top-brand{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;background:linear-gradient(90deg,#00aaff,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;z-index:10;text-align:center}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#111827 0%,#05070a 100%);font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;padding:16px;overflow-x:hidden}
+.top-brand{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;background:linear-gradient(90deg,#00aaff,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;z-index:10;text-align:center}
 .pack-stage{width:100%;max-width:300px;aspect-ratio:2/3;position:relative;display:flex;align-items:center;justify-content:center}
 .card-inside{position:absolute;inset:6px;border-radius:16px;overflow:hidden;transform:translateY(10px) scale(.92);opacity:0;transition:all .65s cubic-bezier(.22,1,.36,1);box-shadow:0 0 30px rgba(0,170,255,.6),0 0 30px rgba(255,102,0,.6)}
 .card-inside img{width:100%;height:100%;object-fit:cover;display:block}
-.pack-top,.pack-bottom{position:absolute;left:0;right:0;background-color:#0f172a;background-image:url('pack.png');background-size:100% 450px;background-repeat:no-repeat;border:2px solid #00aaff;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .5s}
-.pack-top{top:0;height:66px;background-position:center top;border-bottom:2px dashed #ff6600;border-radius:18px 18px 0 0;display:flex;align-items:center;justify-content:center;box-shadow:0 -4px 20px rgba(0,170,255,.35);z-index:4;cursor:grab;touch-action:none}
-.pack-bottom{top:66px;bottom:0;background-position:center -66px;border-top:none;border-radius:0 0 18px 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px 14px;box-shadow:0 10px 30px rgba(0,170,255,.4),inset 0 -10px 25px rgba(255,102,0,.3);z-index:3}
-.tear-hint{font-size:10px;font-weight:800;letter-spacing:1.3px;color:#fff;text-transform:uppercase;background:rgba(5,7,10,.78);padding:4px 10px;border-radius:999px;border:1px solid rgba(255,102,0,.7)}
+.pack-top,.pack-bottom{position:absolute;left:0;right:0;background-color:#0f172a;background-image:url('pack.png');background-size:100% 150%;background-repeat:no-repeat;border:2px solid #00aaff;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .5s}
+.pack-top{top:0;height:68px;background-position:top center;border-bottom:2px dashed #ff6600;border-radius:18px 18px 0 0;display:flex;align-items:center;justify-content:center;box-shadow:0 -4px 20px rgba(0,170,255,.35);z-index:4;cursor:grab;touch-action:none;overflow:hidden}
+.pack-top::before{content:'';position:absolute;inset:0;background:rgba(5,7,10,.52)}
+.pack-bottom{top:68px;bottom:0;background-position:bottom center;border-top:none;border-radius:0 0 18px 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px 14px;box-shadow:0 10px 30px rgba(0,170,255,.4),inset 0 -10px 25px rgba(255,102,0,.3);z-index:3}
+.tear-hint{position:relative;z-index:2;font-size:11px;font-weight:800;letter-spacing:1.4px;color:#fb923c;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.9)}
 .tear-bar{position:absolute;bottom:-2px;left:0;height:4px;width:0%;background:linear-gradient(90deg,#00aaff,#ff6600,#fff);box-shadow:0 0 14px #ff6600;z-index:5}
-.swipe-badge{background:rgba(5,7,10,.86);border:1px solid rgba(255,102,0,.75);color:#fdba74;font-size:11px;font-weight:700;padding:6px 14px;border-radius:999px;animation:pulse 1.5s infinite;box-shadow:0 4px 12px rgba(0,0,0,.6)}
+.swipe-badge{background:rgba(5,7,10,.82);backdrop-filter:blur(4px);border:1px solid rgba(255,102,0,.75);color:#fdba74;font-size:11px;font-weight:800;padding:7px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.75);animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .torn .pack-top{transform:translate(130%,-45%) rotate(28deg);opacity:0}
 .torn .pack-bottom{transform:translateY(115%) scale(.95);opacity:0}
 .torn .card-inside{opacity:1;transform:translateY(0) scale(1)}
-.flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(0,170,255,.4) 45%,transparent 75%);opacity:0;pointer-events:none;z-index:20;transition:opacity .45s}
+.flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,255,255,.92) 0%,rgba(0,170,255,.45) 45%,transparent 75%);opacity:0;pointer-events:none;z-index:20;transition:opacity .45s}
+.flash.gold{background:radial-gradient(circle,rgba(255,250,210,.96) 0%,rgba(250,204,21,.6) 45%,transparent 75%)}
 .flash.boom{opacity:1}
-.flash.gold{background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(250,204,21,.65) 45%,transparent 80%)}
-.result-box{display:none;flex-direction:column;align-items:center;width:100%;max-width:310px}
-.scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:grab;touch-action:none}
-.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .45s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.5),0 0 28px rgba(255,102,0,.5)}
+.result-box{display:none;flex-direction:column;align-items:center;width:100%;max-width:320px}
+.scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:grab;touch-action:pan-y}
+.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .6s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.5),0 0 28px rgba(255,102,0,.5)}
+.card.rank-s{box-shadow:0 0 34px rgba(250,204,21,.85),0 0 18px rgba(255,140,0,.7)}
 .card.dragging{transition:none}
-.card.rank-S{box-shadow:0 0 36px rgba(250,204,21,.85),0 0 18px rgba(255,102,0,.8)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
 .face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
 .swipe-tip{font-size:11px;color:#94a3b8;margin-top:8px}
-.btns{display:flex;gap:8px;width:100%;margin-top:8px}
-.btn{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.btns{display:flex;gap:8px;width:100%;margin-top:10px}
+.btn{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
 .btn-share{background:linear-gradient(135deg,#00aaff,#ff6600);border:none}
-.btn-back-pack{width:100%;margin-top:10px;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#00aaff,#0284c7);color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:none;box-shadow:0 0 18px rgba(0,170,255,.45)}
-.timer-box{width:100%;margin-top:10px;padding:9px;border-radius:12px;border:1px solid rgba(0,170,255,.35);background:rgba(15,23,42,.8);text-align:center}
-.timer-label{font-size:11px;color:#94a3b8;margin-bottom:2px}
-.timer-val{font-size:16px;font-weight:800;color:#38bdf8;letter-spacing:1px}
-.btn-stars{width:100%;margin-top:8px;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 0 18px rgba(245,158,11,.45)}
+.btn-back-pack{display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 0 18px rgba(2,132,199,.45)}
+.timer-box{display:none;width:100%;margin-top:10px;padding:10px;border-radius:12px;background:rgba(15,23,42,.85);border:1px solid rgba(0,170,255,.3);text-align:center}
+.timer-label{font-size:11px;color:#94a3b8}
+.timer-val{font-size:16px;font-weight:900;color:#38bdf8;margin-top:2px;letter-spacing:1px}
+.btn-stars{display:none;width:100%;margin-top:8px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 0 18px rgba(245,158,11,.45)}
 .btn-stars:disabled{opacity:.6;cursor:wait}
-.btn-album{width:100%;max-width:310px;margin-top:10px;padding:10px;border-radius:12px;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.12);color:#fdba74;font-size:13px;font-weight:800;cursor:pointer}
+.btn-album{width:100%;max-width:320px;margin-top:12px;padding:11px;border-radius:12px;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.12);color:#fdba74;font-size:13px;font-weight:800;cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(5,7,10,.95);backdrop-filter:blur(8px);display:none;flex-direction:column;padding:16px;z-index:30;overflow-y:auto}
 .modal.open{display:flex}
 .modal.peeking{overflow:hidden;touch-action:none}
-.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .modal-title{font-size:16px;font-weight:800;color:#fff}
-.modal-sub{font-size:11px;color:#94a3b8;margin-bottom:10px}
+.modal-sub{font-size:11px;color:#94a3b8;margin-bottom:12px}
 .close-btn{background:rgba(255,255,255,.12);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer}
-.album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:24px}
+.album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:20px}
 .slot{aspect-ratio:2/3;border-radius:12px;background:#0f172a;border:1px solid #1e293b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.slot.unlocked{border-color:#00aaff;box-shadow:0 0 12px rgba(0,170,255,.35);cursor:pointer}
-.slot.unlocked.r-S{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.5)}
+.slot.unlocked{border-color:#00aaff;box-shadow:0 0 12px rgba(0,170,255,.35);cursor:pointer;-webkit-touch-callout:none}
+.slot.unlocked.s-border{border-color:#facc15;box-shadow:0 0 14px rgba(250,204,21,.45)}
 .slot img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.slot-count{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.78);border:1px solid #ff6600;color:#fb923c;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px}
-.slot-rank{position:absolute;bottom:5px;left:5px;background:rgba(0,0,0,.78);color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px}
-.slot-lock{font-size:18px;margin-bottom:4px;opacity:.5}
+.slot-count{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.78);border:1px solid #ff6600;color:#fb923c;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;pointer-events:none}
+.slot-lock{font-size:20px;margin-bottom:4px;opacity:.5}
 .slot-num{font-size:11px;font-weight:700;color:#64748b}
-.peek-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;pointer-events:none;perspective:1000px}
-.peek-overlay.show{display:flex}
-.peek-card{width:76vw;max-width:310px;aspect-ratio:2/3;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 0 40px rgba(0,170,255,.75),0 0 40px rgba(255,102,0,.65);transform-style:preserve-3d;will-change:transform}
-.peek-card.r-S{box-shadow:0 0 48px rgba(250,204,21,.9),0 0 24px rgba(255,102,0,.85)}
-.peek-card img{width:100%;height:100%;object-fit:cover;display:block}
-.peek-glare{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.45) 0%,rgba(255,255,255,.1) 35%,transparent 70%);mix-blend-mode:overlay;pointer-events:none}
+.peek-overlay{position:fixed;inset:0;background:rgba(5,7,10,.88);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .16s ease;padding:20px;perspective:1000px}
+.peek-overlay.active{opacity:1;pointer-events:auto}
+.peek-card-wrap{width:82%;max-width:330px;aspect-ratio:2/3;border-radius:20px;overflow:hidden;transform:scale(.75);transition:transform .16s cubic-bezier(.22,1,.36,1);box-shadow:0 0 42px rgba(0,170,255,.75),0 0 42px rgba(255,102,0,.65);position:relative;transform-style:preserve-3d;will-change:transform}
+.peek-overlay.active .peek-card-wrap{transform:scale(1)}
+.peek-card-wrap.gold{box-shadow:0 0 52px rgba(250,204,21,.95),0 0 28px rgba(255,140,0,.85)}
+.peek-card-wrap img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.peek-glare{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.35) 0%,transparent 65%);opacity:0;pointer-events:none;mix-blend-mode:overlay;transition:opacity .15s}
+.peek-overlay.active .peek-glare{opacity:1}
+.peek-caption{margin-top:14px;font-size:14px;font-weight:800;color:#fff;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.9)}
 </style>
 </head>
 <body>
@@ -81,7 +84,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
   <div class="swipe-tip">↔ Потяни пальцем по карте, чтобы перевернуть</div>
   <div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div>
   <button class="btn-back-pack" id="back-pack-btn">🎁 Вернуться к открытию пака</button>
-  <div class="timer-box" id="timer-box"><div class="timer-label">Бесплатный пак откроется через:</div><div class="timer-val" id="countdown">--:--:--</div></div>
+  <div class="timer-box" id="timer-box"><div class="timer-label">Бесплатный пак откроется через:</div><div class="timer-val" id="timer-val">--:--:--</div></div>
   <button class="btn-stars" id="stars-btn">⭐ Открыть ещё пак за 25 Stars</button>
 </div>
 <button class="btn-album" id="open-album">📖 Мой альбом (0 / 30)</button>
@@ -90,11 +93,14 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
   <div class="modal-sub">Нажми — открыть 3D • Зажми и двигай — 3D-наклон</div>
   <div class="album-grid" id="album-grid"></div>
 </div>
-<div class="peek-overlay" id="peek-overlay"><div class="peek-card" id="peek-card"><img id="peek-big-img" src=""><div class="peek-glare" id="peek-glare"></div></div></div>
+<div class="peek-overlay" id="peek-overlay">
+  <div class="peek-card-wrap" id="peek-card-wrap"><img id="peek-big-img" src=""><div class="peek-glare" id="peek-glare"></div></div>
+  <div class="peek-caption" id="peek-caption"></div>
+</div>
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-var INVOICE_API = 'https://script.google.com/macros/s/AKfycbyzKWYMEVwcK095tDTSlLFnBwKxfIA8JsFCVhFGQld7iK_uiGvYwCKVcnNBWoWgHSnC/exec';
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzKWYMEVwcK095tDTSlLFnBwKxfIA8JsFCVhFGQld7iK_uiGvYwCKVcnNBWoWgHSnC/exec';
 var CARDS = {
   '001':{n:'Барабуля',r:'C'},'002':{n:'Речной окунь',r:'C'},'003':{n:'Серебряный карась',r:'C'},
   '004':{n:'Судак (клыкастый)',r:'A'},'005':{n:'Шемая (шамайка)',r:'B'},'006':{n:'Обыкновенный таймень',r:'S'},
@@ -102,73 +108,87 @@ var CARDS = {
   '010':{n:'Ёрш обыкновенный',r:'C'},'011':{n:'Жерех (шелеспёр)',r:'A'},'012':{n:'Налим (пресноводный)',r:'B'},
   '013':{n:'Ёрш-носарь (бирючок)',r:'C'},'014':{n:'Щука (зубастая)',r:'A'},'015':{n:'Сом (обыкновенный)',r:'A'},
   '016':{n:'Чехонь (сабля)',r:'B'},'017':{n:'Берш (волжский)',r:'B'},'018':{n:'Язь (подъязок)',r:'B'},
-  '019':{n:'Луфарь (морской волк)',r:'A'},'020':{n:'Скорпена (морской ёрш)',r:'B'},'021':{n:'Пеленгас (кефаль)',r:'A'},
-  '022':{n:'Бычок-кругляк',r:'C'},'023':{n:'Густера',r:'C'},'024':{n:'Русский осётр',r:'S'},
-  '025':{n:'Белый амур',r:'A'},'026':{n:'Сазан (дикий карп)',r:'A'},'027':{n:'Толстолобик (белый)',r:'B'},
-  '028':{n:'Лещ (донской)',r:'B'},'029':{n:'Линь (золотистый)',r:'B'},'030':{n:'Стерлядь',r:'S'}
+  '019':{n:'Луфарь (морской волк)',r:'A'},'020':{n:'Скорпена (морской ёрш)',r:'B'},'021':{n:'Сарган (морская щука)',r:'B'},
+  '022':{n:'Пеленгас (черноморский)',r:'B'},'023':{n:'Горбыль (тёмный)',r:'A'},'024':{n:'Русский осётр',r:'S'},
+  '025':{n:'Бычок-кругляк',r:'C'},'026':{n:'Уклейка (верхоплавка)',r:'C'},'027':{n:'Густера',r:'C'},
+  '028':{n:'Лещ (бронзовый)',r:'B'},'029':{n:'Линь (золотистый)',r:'B'},'030':{n:'Стерлядь',r:'S'}
 };
-var TOTAL = 30, STATE_KEY = 'udar_state', currentId = '001', isOpen = false, startX = 0, dragging = false;
+var TOTAL = 30, WEIGHTS = {C:55, B:28, A:13, S:4};
+var currentId = '001', isOpen = false, startX = 0, dragging = false;
+var cardAngle = 0, cardDragging = false, cardStartX = 0, cardStartAngle = 0, cardMoved = false;
 var state = { album: {}, lastDate: '', todayId: '' };
-var cardDeg = 0, cardDragging = false, cardStartX = 0, cardStartDeg = 0, cardMoved = false;
-var peekTimer = null, isPeeking = false;
+var peekingActive = false;
+
 function $(id) { return document.getElementById(id); }
 function getTodayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function resizePackBg() {
-  var h = $('pack-stage').offsetHeight;
-  if (h > 0) {
-    $('pack-top').style.backgroundSize = '100% ' + h + 'px';
-    $('pack-bottom').style.backgroundSize = '100% ' + h + 'px';
-    $('pack-bottom').style.backgroundPosition = 'center -' + $('pack-top').offsetHeight + 'px';
-  }
-}
-window.addEventListener('resize', resizePackBg);
+
 function saveState() {
   var raw = JSON.stringify(state);
-  try { localStorage.setItem(STATE_KEY, raw); } catch (e) {}
-  if (tg && tg.CloudStorage) { try { tg.CloudStorage.setItem(STATE_KEY, raw); } catch (e) {} }
+  localStorage.setItem('udar_state', raw);
+  if (tg && tg.CloudStorage) { try { tg.CloudStorage.setItem('udar_state', raw); } catch (e) {} }
 }
+
 function loadState(cb) {
   var local = {};
-  try { local = JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch (e) {}
+  try { local = JSON.parse(localStorage.getItem('udar_state') || '{}'); } catch (e) {}
   state.album = local.album || {};
   state.lastDate = local.lastDate || '';
   state.todayId = local.todayId || '';
   if (tg && tg.CloudStorage) {
     try {
-      tg.CloudStorage.getItems([STATE_KEY, 'udar_album'], function(err, vals) {
-        if (!err && vals) {
-          var cs = {};
-          try { cs = JSON.parse(vals[STATE_KEY] || '{}'); } catch (e) {}
-          var legacy = {};
-          try { legacy = JSON.parse(vals['udar_album'] || '{}'); } catch (e) {}
-          var merged = Object.assign({}, state.album);
-          [cs.album || {}, legacy].forEach(function(src) {
-            Object.keys(src).forEach(function(k) { merged[k] = Math.max(merged[k] || 0, src[k] || 0); });
-          });
-          state.album = merged;
-          if (cs.lastDate && cs.lastDate >= state.lastDate) { state.lastDate = cs.lastDate; state.todayId = cs.todayId || state.todayId; }
-          saveState();
+      tg.CloudStorage.getItem('udar_state', function(err, val) {
+        if (!err && val) {
+          try {
+            var cloud = JSON.parse(val);
+            var cAlb = cloud.album || {};
+            for (var k in cAlb) { state.album[k] = Math.max(state.album[k] || 0, cAlb[k]); }
+            if (cloud.lastDate && cloud.lastDate >= state.lastDate) { state.lastDate = cloud.lastDate; state.todayId = cloud.todayId || state.todayId; }
+            saveState();
+          } catch (e) {}
         }
         cb();
       });
-    } catch (e) { cb(); }
-  } else { cb(); }
+      return;
+    } catch (e) {}
+  }
+  cb();
 }
-function pickWeightedCard() {
-  var roll = Math.random() * 100, targetRank = roll < 55 ? 'C' : (roll < 83 ? 'B' : (roll < 96 ? 'A' : 'S'));
-  var pool = Object.keys(CARDS).filter(function(id) { return CARDS[id].r === targetRank; });
-  currentId = pool[Math.floor(Math.random() * pool.length)];
-  $('peek-img').src = $('img-f').src = currentId + '-front.png';
-  $('img-b').src = currentId + '-back.png';
+
+function announceDrop(id) {
+  var info = CARDS[id] || { n: 'Карта', r: 'C' };
+  if (info.r !== 'A' && info.r !== 'S') return;
+  var user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {};
+  var name = user.first_name || 'Рыбак';
+  var username = user.username || '';
+  var url = SCRIPT_URL + '?action=announce&id=' + encodeURIComponent(id) +
+    '&title=' + encodeURIComponent(info.n) +
+    '&rank=' + encodeURIComponent(info.r) +
+    '&name=' + encodeURIComponent(name) +
+    '&username=' + encodeURIComponent(username);
+  fetch(url).catch(function() {});
 }
-function setCardRotation(deg, animate) {
-  cardDeg = deg;
+
+function setCardAngle(deg, animate) {
+  cardAngle = deg;
   var el = $('card');
   if (animate) el.classList.remove('dragging'); else el.classList.add('dragging');
   el.style.transform = 'rotateY(' + deg + 'deg)';
-  el.style.webkitTransform = 'rotateY(' + deg + 'deg)';
 }
-function updateActionControls() {
+
+function showCardView(id, headerText) {
+  currentId = id;
+  var info = CARDS[id] || { n: 'Карта', r: 'C' };
+  $('img-f').src = id + '-front.png';
+  $('img-b').src = id + '-back.png';
+  setCardAngle(0, false);
+  if (info.r === 'S') $('card').classList.add('rank-s'); else $('card').classList.remove('rank-s');
+  $('pack-stage').style.display = 'none';
+  $('result-box').style.display = 'flex';
+  $('status').textContent = headerText || ('#' + id + ' ' + info.n + ' (Ранг ' + info.r + ')');
+  updateActionButtons();
+}
+
+function updateActionButtons() {
   var hasFreeToday = (state.lastDate !== getTodayStr());
   if (hasFreeToday) {
     $('back-pack-btn').style.display = 'block';
@@ -180,61 +200,63 @@ function updateActionControls() {
     $('stars-btn').style.display = 'block';
   }
 }
-function showCardResult(id, label) {
-  currentId = id;
-  var info = CARDS[id] || {n:'',r:'C'};
-  $('img-f').src = id + '-front.png';
-  $('img-b').src = id + '-back.png';
-  setCardRotation(0, false);
-  $('card').className = 'card' + (info.r === 'S' ? ' rank-S' : '');
-  $('pack-stage').style.display = 'none';
-  $('result-box').style.display = 'flex';
-  $('status').textContent = label || ('#' + id + ' ' + info.n + ' (Ранг ' + info.r + ')');
-  updateActionControls();
-}
-function resetToPack() {
-  isOpen = false;
-  pickWeightedCard();
-  $('tear-bar').style.width = '0%';
-  $('pack-top').style.transform = '';
-  $('result-box').style.display = 'none';
-  $('pack-stage').classList.remove('torn');
-  $('pack-stage').style.display = 'flex';
-  resizePackBg();
-  $('status').textContent = 'Коллекционный бустер • 1 случайная карта';
-}
-function startPeek(id, r, clientX, clientY) {
-  isPeeking = true;
-  $('album-modal').classList.add('peeking');
-  $('peek-big-img').src = id + '-front.png';
-  $('peek-card').className = 'peek-card r-' + r;
-  $('peek-overlay').classList.add('show');
-  updatePeekTilt(clientX, clientY);
+
+function startPeek(id) {
+  peekingActive = true;
   if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+  var info = CARDS[id] || { n: 'Карта', r: 'C' };
+  $('peek-big-img').src = id + '-front.png';
+  $('peek-caption').textContent = '#' + id + ' ' + info.n + ' • Ранг ' + info.r;
+  var wrap = $('peek-card-wrap');
+  wrap.style.transform = 'scale(1) rotateX(0deg) rotateY(0deg)';
+  $('peek-glare').style.background = 'radial-gradient(circle at 50% 50%,rgba(255,255,255,.35) 0%,transparent 65%)';
+  if (info.r === 'S') wrap.classList.add('gold'); else wrap.classList.remove('gold');
+  $('album-modal').classList.add('peeking');
+  $('peek-overlay').classList.add('active');
 }
+
 function updatePeekTilt(clientX, clientY) {
-  if (!isPeeking) return;
-  var cx = window.innerWidth / 2, cy = window.innerHeight / 2;
-  var nx = Math.max(-1, Math.min(1, (clientX - cx) / (cx * 0.85)));
-  var ny = Math.max(-1, Math.min(1, (clientY - cy) / (cy * 0.85)));
-  var rotY = nx * 22, rotX = -ny * 22;
-  $('peek-card').style.transform = 'rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) scale(1.03)';
-  $('peek-glare').style.background = 'radial-gradient(circle at ' + (50 + nx * 40) + '% ' + (50 + ny * 40) + '%, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 35%, transparent 70%)';
+  if (!peekingActive) return;
+  var wrap = $('peek-card-wrap');
+  var rect = wrap.getBoundingClientRect();
+  var cx = rect.left + rect.width / 2;
+  var cy = rect.top + rect.height / 2;
+  var nx = Math.max(-1, Math.min(1, (clientX - cx) / (rect.width * 0.6)));
+  var ny = Math.max(-1, Math.min(1, (clientY - cy) / (rect.height * 0.6)));
+  var rotY = nx * 20;
+  var rotX = -ny * 20;
+  wrap.style.transform = 'scale(1.03) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
+  var gx = Math.round((nx + 1) * 50);
+  var gy = Math.round((ny + 1) * 50);
+  $('peek-glare').style.background = 'radial-gradient(circle at ' + gx + '% ' + gy + '%,rgba(255,255,255,.45) 0%,transparent 65%)';
 }
+
 function stopPeek() {
-  clearTimeout(peekTimer);
-  if (isPeeking) {
-    isPeeking = false;
-    $('album-modal').classList.remove('peeking');
-    $('peek-overlay').classList.remove('show');
-    $('peek-card').style.transform = '';
-  }
+  if (!peekingActive) return;
+  peekingActive = false;
+  $('peek-overlay').classList.remove('active');
+  $('album-modal').classList.remove('peeking');
+  $('peek-card-wrap').style.transform = '';
 }
+
 window.addEventListener('touchmove', function(e) {
-  if (isPeeking && e.touches && e.touches[0]) { e.preventDefault(); updatePeekTilt(e.touches[0].clientX, e.touches[0].clientY); }
+  if (peekingActive && e.touches && e.touches[0]) {
+    e.preventDefault();
+    updatePeekTilt(e.touches[0].clientX, e.touches[0].clientY);
+  }
 }, { passive: false });
+
+window.addEventListener('pointermove', function(e) {
+  if (peekingActive) {
+    updatePeekTilt(e.clientX, e.clientY);
+  }
+});
+
 window.addEventListener('touchend', stopPeek);
 window.addEventListener('touchcancel', stopPeek);
+window.addEventListener('pointerup', stopPeek);
+window.addEventListener('pointercancel', stopPeek);
+
 function updateAlbumUI() {
   var unique = Object.keys(state.album).length;
   $('open-album').textContent = '📖 Мой альбом (' + unique + ' / ' + TOTAL + ')';
@@ -242,106 +264,164 @@ function updateAlbumUI() {
   var grid = $('album-grid'); grid.innerHTML = '';
   for (var i = 1; i <= TOTAL; i++) {
     (function(num) {
-      var id = String(num).padStart(3, '0'), count = state.album[id] || 0, info = CARDS[id], div = document.createElement('div');
+      var id = String(num).padStart(3, '0'), count = state.album[id] || 0, info = CARDS[id] || { n: '', r: 'C' }, div = document.createElement('div');
       if (count > 0) {
-        div.className = 'slot unlocked r-' + info.r;
-        div.innerHTML = '<img src="' + id + '-front.png"><span class="slot-count">x' + count + '</span><span class="slot-rank">' + info.r + '</span>';
-        div.onpointerdown = function(e) {
-          clearTimeout(peekTimer);
-          var sx = e.clientX, sy = e.clientY;
-          peekTimer = setTimeout(function() { startPeek(id, info.r, sx, sy); }, 130);
-        };
-        div.onpointermove = function(e) { if (isPeeking) updatePeekTilt(e.clientX, e.clientY); };
-        div.onpointerup = function() {
-          var wasPeeking = isPeeking;
-          stopPeek();
-          if (!wasPeeking) {
-            showCardResult(id, '#' + id + ' ' + info.n + ' (Ранг ' + info.r + ' • x' + count + ')');
+        div.className = 'slot unlocked' + (info.r === 'S' ? ' s-border' : '');
+        div.innerHTML = '<img src="' + id + '-front.png"><span class="slot-count">x' + count + '</span>';
+        var holdTimer = null, didHold = false;
+        div.addEventListener('pointerdown', function(e) {
+          didHold = false;
+          holdTimer = setTimeout(function() { didHold = true; startPeek(id); }, 130);
+        });
+        div.addEventListener('pointermove', function(e) {
+          if (!didHold && holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        });
+        div.addEventListener('pointerup', function() {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          if (!didHold && !peekingActive) {
+            showCardView(id, '#' + id + ' ' + info.n + ' (В коллекции: ' + count + ')');
             $('album-modal').classList.remove('open');
           }
-        };
-      } else { div.className = 'slot'; div.innerHTML = '<div class="slot-lock">🔒</div><div class="slot-num">#' + id + '</div>'; }
+        });
+        div.addEventListener('pointercancel', function() {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        });
+      } else {
+        div.className = 'slot';
+        div.innerHTML = '<div class="slot-lock">🔒</div><div class="slot-num">#' + id + '</div>';
+      }
       grid.appendChild(div);
     })(i);
   }
 }
+
+function pickWeightedCard() {
+  var roll = Math.random() * 100, targetRank = 'C';
+  if (roll < WEIGHTS.S) targetRank = 'S';
+  else if (roll < WEIGHTS.S + WEIGHTS.A) targetRank = 'A';
+  else if (roll < WEIGHTS.S + WEIGHTS.A + WEIGHTS.B) targetRank = 'B';
+  var pool = [];
+  for (var k in CARDS) { if (CARDS[k].r === targetRank) pool.push(k); }
+  currentId = pool[Math.floor(Math.random() * pool.length)] || '001';
+  $('peek-img').src = $('img-f').src = currentId + '-front.png';
+  $('img-b').src = currentId + '-back.png';
+}
+
+function resetToClosedPack() {
+  isOpen = false;
+  pickWeightedCard();
+  $('tear-bar').style.width = '0%';
+  $('pack-top').style.transform = '';
+  $('result-box').style.display = 'none';
+  $('pack-stage').classList.remove('torn');
+  $('pack-stage').style.display = 'flex';
+  $('status').textContent = 'Коллекционный бустер • 1 случайная карта';
+}
+
 function ripOpen() {
-  if (isOpen) return; isOpen = true;
-  var info = CARDS[currentId] || {n:'',r:'C'};
+  if (isOpen) return;
+  isOpen = true;
   $('tear-bar').style.width = '100%';
-  $('flash').className = 'flash boom' + (info.r === 'S' ? ' gold' : '');
-  setTimeout(function() { $('flash').className = 'flash'; }, 350);
+  var info = CARDS[currentId] || { n: 'Карта', r: 'C' };
+  if (info.r === 'S') $('flash').classList.add('gold'); else $('flash').classList.add('boom');
+  $('flash').classList.add('boom');
+  setTimeout(function() { $('flash').classList.remove('boom', 'gold'); }, 400);
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
   $('pack-stage').classList.add('torn');
   state.album[currentId] = (state.album[currentId] || 0) + 1;
-  state.lastDate = getTodayStr(); state.todayId = currentId;
+  state.lastDate = getTodayStr();
+  state.todayId = currentId;
   saveState(); updateAlbumUI();
-  setTimeout(function() { showCardResult(currentId, 'УЛОВ: #' + currentId + ' ' + info.n + ' (Ранг ' + info.r + ')'); }, 650);
+  announceDrop(currentId);
+  setTimeout(function() { showCardView(currentId, 'УЛОВ: #' + currentId + ' ' + info.n + ' (' + info.r + ')'); }, 650);
 }
-function updateCountdown() {
-  var now = new Date(), midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-  var diff = Math.max(0, Math.floor((midnight - now) / 1000));
-  var h = String(Math.floor(diff / 3600)).padStart(2, '0'), m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0'), s = String(diff % 60).padStart(2, '0');
-  $('countdown').textContent = h + ':' + m + ':' + s;
-  if (diff === 0 && state.lastDate !== getTodayStr()) { updateActionControls(); resetToPack(); }
-}
+
+var sceneEl = $('scene');
+sceneEl.onpointerdown = function(e) {
+  cardDragging = true; cardMoved = false; cardStartX = e.clientX; cardStartAngle = cardAngle;
+  $('card').classList.add('dragging');
+};
+window.addEventListener('pointermove', function(e) {
+  if (!cardDragging) return;
+  var dx = e.clientX - cardStartX;
+  if (Math.abs(dx) > 6) cardMoved = true;
+  setCardAngle(cardStartAngle + dx * 0.75, false);
+});
+window.addEventListener('pointerup', function() {
+  if (!cardDragging) return;
+  cardDragging = false;
+  if (!cardMoved) {
+    var next = (Math.round(cardAngle / 180) * 180) + 180;
+    setCardAngle(next, true);
+  } else {
+    var snapped = Math.round(cardAngle / 180) * 180;
+    setCardAngle(snapped, true);
+  }
+});
+$('flip-btn').onclick = function() {
+  var next = (Math.round(cardAngle / 180) * 180) + 180;
+  setCardAngle(next, true);
+};
+
 var topEl = $('pack-top');
 topEl.onpointerdown = function(e) { dragging = true; startX = e.clientX; };
-window.onpointermove = function(e) {
-  if (isPeeking) { updatePeekTilt(e.clientX, e.clientY); return; }
-  if (dragging && !isOpen) {
-    var dx = Math.max(0, e.clientX - startX), pct = Math.min(100, (dx / 180) * 100);
-    $('tear-bar').style.width = pct + '%';
-    topEl.style.transform = 'translate(' + (dx * 0.35) + 'px,' + (-dx * 0.08) + 'px) rotate(' + (dx * 0.05) + 'deg)';
-    if (pct >= 85) { dragging = false; ripOpen(); }
-  }
-  if (cardDragging) {
-    var cdx = e.clientX - cardStartX;
-    if (Math.abs(cdx) > 5) cardMoved = true;
-    setCardRotation(cardStartDeg + (cdx * 0.65), false);
-  }
-};
-window.onpointerup = function() {
-  stopPeek();
-  if (dragging && !isOpen) {
-    dragging = false;
-    if (parseFloat($('tear-bar').style.width) < 85) { $('tear-bar').style.width = '0%'; topEl.style.transform = ''; }
-  }
-  if (cardDragging) {
-    cardDragging = false;
-    if (!cardMoved) { setCardRotation(cardStartDeg === 0 ? 180 : 0, true); }
-    else { var snapped = Math.round(cardDeg / 180) * 180; setCardRotation(snapped, true); }
-  }
-};
+window.addEventListener('pointermove', function(e) {
+  if (!dragging || isOpen) return;
+  var dx = Math.max(0, e.clientX - startX), pct = Math.min(100, (dx / 180) * 100);
+  $('tear-bar').style.width = pct + '%';
+  topEl.style.transform = 'translate(' + (dx * 0.35) + 'px,' + (-dx * 0.08) + 'px) rotate(' + (dx * 0.05) + 'deg)';
+  if (pct >= 85) { dragging = false; ripOpen(); }
+});
+window.addEventListener('pointerup', function() {
+  if (!dragging || isOpen) return; dragging = false;
+  if (parseFloat($('tear-bar').style.width) < 85) { $('tear-bar').style.width = '0%'; topEl.style.transform = ''; }
+});
 topEl.onclick = $('pack-bottom').onclick = function() { if (!dragging) ripOpen(); };
-var sceneEl = $('scene');
-sceneEl.onpointerdown = function(e) { cardDragging = true; cardMoved = false; cardStartX = e.clientX; cardStartDeg = Math.round(cardDeg / 180) * 180; };
-$('flip-btn').onclick = function() { var next = (Math.round(cardDeg / 180) * 180) + 180; setCardRotation(next, true); };
-$('back-pack-btn').onclick = resetToPack;
+
+$('back-pack-btn').onclick = resetToClosedPack;
+
+function updateTimer() {
+  var now = new Date(), tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  var diff = Math.max(0, tom - now), h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+  $('timer-val').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  if (diff === 0 && state.lastDate !== getTodayStr()) { updateActionButtons(); }
+}
+setInterval(updateTimer, 1000); updateTimer();
+
+$('stars-btn').onclick = function() {
+  var btn = $('stars-btn');
+  if (!tg || !tg.openInvoice) { alert('Оплата Stars работает внутри Telegram!'); return; }
+  btn.disabled = true; btn.textContent = '⏳ Создаём счёт...';
+  fetch(SCRIPT_URL).then(function(r) { return r.json(); }).then(function(data) {
+    btn.disabled = false; btn.textContent = '⭐ Открыть ещё пак за 25 Stars';
+    if (data && data.ok && data.result) {
+      tg.openInvoice(data.result, function(status) {
+        if (status === 'paid') { resetToClosedPack(); }
+      });
+    } else { alert('Ошибка создания счёта. Проверьте настройки бота.'); }
+  }).catch(function() {
+    btn.disabled = false; btn.textContent = '⭐ Открыть ещё пак за 25 Stars';
+    alert('Ошибка сети при подключении оплаты.');
+  });
+};
+
 $('open-album').onclick = function() { $('album-modal').classList.add('open'); };
 $('close-album').onclick = function() { stopPeek(); $('album-modal').classList.remove('open'); };
 $('share-btn').onclick = function() {
-  var info = CARDS[currentId] || {n:'',r:'C'};
+  var info = CARDS[currentId] || { n: 'Карта', r: 'C' };
   var cardUrl = 'https://infandsk-oss.github.io/udarvruku/c' + currentId + '.html?v=3';
   var text = encodeURIComponent('🎣 Выбил карточку #' + currentId + ' ' + info.n + ' (Ранг ' + info.r + ') в «Удар в Руку»! Проверь свой улов:');
   window.open('https://t.me/share/url?url=' + encodeURIComponent(cardUrl) + '&text=' + text, '_blank');
 };
-$('stars-btn').onclick = function() {
-  if (!tg || !tg.openInvoice) { alert('Оплата Stars доступна только внутри Telegram.'); return; }
-  var btn = $('stars-btn'); btn.disabled = true; btn.textContent = '⏳ Создаём счёт...';
-  fetch(INVOICE_API).then(function(r) { return r.json(); }).then(function(data) {
-    btn.disabled = false; btn.textContent = '⭐ Открыть ещё пак за 25 Stars';
-    if (data && data.ok && data.result) {
-      tg.openInvoice(data.result, function(status) { if (status === 'paid') resetToPack(); });
-    } else { alert('Не удалось создать счёт. Проверьте привязку Webhook.'); }
-  }).catch(function() { btn.disabled = false; btn.textContent = '⭐ Открыть ещё пак за 25 Stars'; alert('Ошибка сети при создании счёта.'); });
-};
+
 loadState(function() {
   updateAlbumUI();
-  resizePackBg();
-  if (state.lastDate === getTodayStr() && state.todayId) { showCardResult(state.todayId, 'СЕГОДНЯШНИЙ УЛОВ: #' + state.todayId + ' ' + (CARDS[state.todayId] ? CARDS[state.todayId].n : '')); }
-  else { resetToPack(); }
-  updateCountdown(); setInterval(updateCountdown, 1000);
+  if (state.lastDate === getTodayStr() && state.todayId) {
+    var info = CARDS[state.todayId] || { n: '', r: 'C' };
+    showCardView(state.todayId, 'СЕГОДНЯШНИЙ УЛОВ: #' + state.todayId + ' ' + info.n + ' (' + info.r + ')');
+  } else {
+    resetToClosedPack();
+  }
 });
 </script>
 </body>
