@@ -9,7 +9,11 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#111827 0%,#05070a 100%);font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;padding:16px;overflow-x:hidden}
 .top-brand{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;background:linear-gradient(90deg,#00aaff,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px;z-index:10;text-align:center}
-.pack-stage{width:100%;max-width:300px;aspect-ratio:2/3;position:relative;display:flex;align-items:center;justify-content:center}
+.pack-stage{width:100%;max-width:300px;aspect-ratio:2/3;position:relative;display:flex;align-items:center;justify-content:center;perspective:1100px;touch-action:none}
+.pack-body{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .25s ease-out;border-radius:18px}
+.pack-body.tilting{transition:none}
+.pack-glare{position:absolute;inset:0;border-radius:18px;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.13),transparent 65%);mix-blend-mode:screen;z-index:7;opacity:0;transition:opacity .2s}
+.pack-body.tilting .pack-glare{opacity:1}
 .card-inside{position:absolute;inset:6px;border-radius:16px;overflow:hidden;transform:translateY(10px) scale(.92);opacity:0;transition:all .65s cubic-bezier(.22,1,.36,1);box-shadow:0 0 30px rgba(0,170,255,.6),0 0 30px rgba(255,102,0,.6)}
 .card-inside img{width:100%;height:100%;object-fit:cover;display:block}
 .pack-top,.pack-bottom{position:absolute;inset:0;border-radius:18px;overflow:hidden;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .5s}
@@ -23,19 +27,21 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
 .torn .pack-top{transform:translate(130%,-45%) rotate(28deg);opacity:0}
 .torn .pack-bottom{transform:translateY(115%) scale(.95);opacity:0}
-.torn .tear-line,.torn .tear-bar{opacity:0}
+.torn .tear-line,.torn .tear-bar,.torn .pack-glare{opacity:0}
 .torn .card-inside{opacity:1;transform:translateY(0) scale(1)}
 .flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(0,170,255,.4) 45%,transparent 75%);opacity:0;pointer-events:none;z-index:20;transition:opacity .45s}
 .flash.gold{background:radial-gradient(circle,rgba(255,250,210,.95) 0%,rgba(255,180,0,.55) 45%,transparent 75%)}
 .flash.boom{opacity:1}
 .result-box{display:none;flex-direction:column;align-items:center;width:100%;max-width:320px}
-.scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:grab;touch-action:pan-y}
+.scene{width:100%;aspect-ratio:2/3;perspective:1200px;cursor:grab;touch-action:none}
 .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .5s cubic-bezier(.22,1,.36,1);border-radius:18px;box-shadow:0 0 28px rgba(0,170,255,.5),0 0 28px rgba(255,102,0,.5)}
 .card.rank-s{box-shadow:0 0 36px rgba(255,200,0,.85),0 0 18px rgba(255,120,0,.8)}
 .card.dragging{transition:none}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
 .face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .back{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+.card-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.14),transparent 65%);mix-blend-mode:screen;opacity:0;transition:opacity .2s}
+.card.dragging .card-glare{opacity:1}
 .btns{display:flex;gap:8px;width:100%;margin-top:14px}
 .btn{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
 .btn-share{background:linear-gradient(135deg,#00aaff,#ff6600);border:none}
@@ -88,14 +94,22 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 <div class="flash" id="flash"></div>
 <div class="top-brand" id="status">Коллекционный бустер • 1 случайная карта</div>
 <div class="pack-stage" id="pack-stage">
-  <div class="card-inside"><img id="peek-img" src=""></div>
-  <div class="pack-top" id="pack-top"><img class="pack-art" src="pack.png"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div></div>
-  <div class="pack-bottom" id="pack-bottom"><img class="pack-art" src="pack.png"><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div>
-  <div class="tear-line"></div>
-  <div class="tear-bar" id="tear-bar"></div>
+  <div class="pack-body" id="pack-body">
+    <div class="card-inside"><img id="peek-img" src=""></div>
+    <div class="pack-top" id="pack-top"><img class="pack-art" src="pack.png"><div class="tear-hint">✂ ПРОВЕДИ, ЧТОБЫ ОТОРВАТЬ →</div></div>
+    <div class="tear-line"></div>
+    <div class="tear-bar" id="tear-bar"></div>
+    <div class="pack-bottom" id="pack-bottom"><img class="pack-art" src="pack.png"><div class="swipe-badge">👉 Свайпни по верхушке пакета</div></div>
+    <div class="pack-glare" id="pack-glare"></div>
+  </div>
 </div>
 <div class="result-box" id="result-box">
-  <div class="scene" id="scene"><div class="card" id="card"><div class="face"><img id="img-f" src=""></div><div class="face back"><img id="img-b" src=""></div></div></div>
+  <div class="scene" id="scene">
+    <div class="card" id="card">
+      <div class="face"><img id="img-f" src=""><div class="card-glare" id="glare-f"></div></div>
+      <div class="face back"><img id="img-b" src=""><div class="card-glare" id="glare-b"></div></div>
+    </div>
+  </div>
   <div class="btns"><button class="btn" id="flip-btn">🔄 Перевернуть</button><button class="btn btn-share" id="share-btn">📤 Поделиться</button></div>
   <button class="btn-back-pack" id="back-pack-btn">🎁 Вернуться к открытию пака</button>
   <div class="timer-box" id="timer-box">Следующий бесплатный пак через:<b id="countdown">--:--:--</b></div>
@@ -104,29 +118,20 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 </div>
 <button class="btn-album" id="open-album">📖 Мой альбом (0 / 30)</button>
 <div class="footer-links"><span id="link-terms">Пользовательское соглашение</span><span id="link-privacy">Политика ПДн</span></div>
-
 <div class="modal" id="album-modal">
   <div class="modal-head"><div class="modal-title" id="album-title">Альбом улова (0 / 30)</div><button class="close-btn" id="close-album">✕</button></div>
   <div class="craft-bar"><div class="craft-info">Повторные карты: <b id="dupes-count">0 / 10</b></div><button class="craft-btn" id="craft-btn" disabled>♻️ Обменять 10 на пак</button></div>
   <div class="album-grid" id="album-grid"></div>
 </div>
-
-<div class="peek-overlay" id="peek-overlay">
-  <div class="peek-card" id="peek-card"><img id="peek-big-img" src=""><div class="peek-glare" id="peek-glare"></div></div>
-</div>
-
+<div class="peek-overlay" id="peek-overlay"><div class="peek-card" id="peek-card"><img id="peek-big-img" src=""><div class="peek-glare" id="peek-glare"></div></div></div>
 <div class="onboard-overlay" id="onboard-overlay">
   <div class="onboard-box">
     <h2>Удар в Руку • Коллекция</h2>
     <p>Вскрывай закрытые бустеры раз в сутки, собирай коллекцию рыб в 3D и обменивай повторки на новые паки.</p>
-    <label class="check-row">
-      <input type="checkbox" id="terms-check">
-      <span>Я принимаю условия <a href="#" id="ob-terms">Пользовательского соглашения</a> и соглашаюсь с <a href="#" id="ob-privacy">Политикой обработки персональных данных</a>.</span>
-    </label>
+    <label class="check-row"><input type="checkbox" id="terms-check"><span>Я принимаю условия <a href="#" id="ob-terms">Пользовательского соглашения</a> и соглашаюсь с <a href="#" id="ob-privacy">Политикой обработки персональных данных</a>.</span></label>
     <button class="start-btn" id="start-btn" disabled>🎣 Начать игру</button>
   </div>
 </div>
-
 <script>
 var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
@@ -148,7 +153,7 @@ var CARDS = [
 ];
 var WEIGHTS = {C:55,B:28,A:13,S:4};
 var state = {album:{},lastDate:'',todayId:'001',bonusPacks:0,termsAccepted:false,termsAcceptedAt:'',termsVersion:''};
-var currentCard = CARDS[0], isOpen = false, startX = 0, dragging = false, cardAngle = 0, cardDragging = false, cardStartX = 0, holdTimer = null, isPeeking = false;
+var currentCard = CARDS[0], isOpen = false, startX = 0, tearing = false, packTilting = false, cardAngle = 0, cardDragging = false, cardStartX = 0, cardStartY = 0, holdTimer = null, isPeeking = false;
 function $(id) { return document.getElementById(id); }
 function openDoc(url) { if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank'); }
 $('link-terms').onclick = $('ob-terms').onclick = function(e) { e.preventDefault(); openDoc(TERMS_URL); };
@@ -204,7 +209,7 @@ function updateAlbumUI() {
       if (count > 0) {
         div.className = 'slot unlocked' + (c.rank === 'S' ? ' s-border' : '');
         div.innerHTML = '<img src="' + c.id + '-front.png"><span class="slot-rank">' + c.rank + '</span>' + (count > 1 ? '<span class="slot-count">x' + count + '</span>' : '');
-        div.onpointerdown = function(e) {
+        div.onpointerdown = function() {
           holdTimer = setTimeout(function() {
             isPeeking = true;
             $('peek-big-img').src = c.id + '-front.png';
@@ -265,7 +270,7 @@ function pickWeightedCard() {
 function showCard(c, titleText) {
   currentCard = c; cardAngle = 0;
   $('img-f').src = c.id + '-front.png'; $('img-b').src = c.id + '-back.png';
-  $('card').style.transform = 'rotateY(0deg)';
+  $('card').style.transform = 'rotateX(0deg) rotateY(0deg)';
   $('card').className = 'card' + (c.rank === 'S' ? ' rank-s' : '');
   $('pack-stage').style.display = 'none';
   $('result-box').style.display = 'flex';
@@ -282,6 +287,7 @@ function updateBottomActions() {
 function resetToPack(label) {
   isOpen = false; pickWeightedCard();
   $('tear-bar').style.width = '0%'; $('pack-top').style.transform = '';
+  $('pack-body').style.transform = 'rotateX(0deg) rotateY(0deg)';
   $('result-box').style.display = 'none';
   $('pack-stage').classList.remove('torn'); $('pack-stage').style.display = 'flex';
   $('status').textContent = label || 'Коллекционный бустер • 1 случайная карта';
@@ -294,6 +300,8 @@ function announceRare(c) {
 function ripOpen() {
   if (isOpen) return;
   isOpen = true;
+  $('pack-body').classList.remove('tilting');
+  $('pack-body').style.transform = 'rotateX(0deg) rotateY(0deg)';
   $('tear-bar').style.width = '100%';
   $('flash').className = 'flash' + (currentCard.rank === 'S' ? ' gold boom' : ' boom');
   setTimeout(function() { $('flash').classList.remove('boom'); }, 350);
@@ -307,39 +315,83 @@ function ripOpen() {
     showCard(currentCard, 'УЛОВ: #' + currentCard.id + ' ' + currentCard.name + ' (РАНГ ' + currentCard.rank + ')');
   }, 650);
 }
-var topEl = $('pack-top');
-topEl.onpointerdown = function(e) { dragging = true; startX = e.clientX; };
+var topEl = $('pack-top'), botEl = $('pack-bottom'), packBody = $('pack-body');
+topEl.onpointerdown = function(e) { e.stopPropagation(); tearing = true; startX = e.clientX; };
+botEl.onpointerdown = function(e) {
+  if (isOpen) return;
+  packTilting = true;
+  packBody.classList.add('tilting');
+  tiltPack(e.clientX, e.clientY);
+};
+function tiltPack(cx, cy) {
+  var rect = packBody.getBoundingClientRect();
+  var nx = ((cx - rect.left) / rect.width - 0.5) * 2;
+  var ny = ((cy - rect.top) / rect.height - 0.5) * 2;
+  nx = Math.max(-1, Math.min(1, nx));
+  ny = Math.max(-1, Math.min(1, ny));
+  packBody.style.transform = 'rotateY(' + (nx * 15) + 'deg) rotateX(' + (-ny * 15) + 'deg)';
+  $('pack-glare').style.background = 'radial-gradient(circle at ' + ((nx + 1) * 50) + '% ' + ((ny + 1) * 50) + '%,rgba(255,255,255,.14),transparent 65%)';
+}
 window.addEventListener('pointermove', function(e) {
-  if (!dragging || isOpen) return;
-  var dx = Math.max(0, e.clientX - startX), pct = Math.min(100, (dx / 170) * 100);
-  $('tear-bar').style.width = pct + '%';
-  topEl.style.transform = 'translate(' + (dx * 0.35) + 'px,' + (-dx * 0.08) + 'px) rotate(' + (dx * 0.05) + 'deg)';
-  if (pct >= 85) { dragging = false; ripOpen(); }
+  if (tearing && !isOpen) {
+    var dx = Math.max(0, e.clientX - startX), pct = Math.min(100, (dx / 170) * 100);
+    $('tear-bar').style.width = pct + '%';
+    topEl.style.transform = 'translate(' + (dx * 0.35) + 'px,' + (-dx * 0.08) + 'px) rotate(' + (dx * 0.05) + 'deg)';
+    if (pct >= 85) { tearing = false; ripOpen(); }
+  } else if (packTilting && !isOpen) {
+    tiltPack(e.clientX, e.clientY);
+  }
 });
-window.addEventListener('pointerup', function() {
-  if (!dragging || isOpen) return;
-  dragging = false;
-  if (parseFloat($('tear-bar').style.width) < 85) { $('tear-bar').style.width = '0%'; topEl.style.transform = ''; }
-});
-topEl.onclick = $('pack-bottom').onclick = function() { if (!dragging) ripOpen(); };
+function endPackTouch() {
+  if (tearing && !isOpen) {
+    tearing = false;
+    if (parseFloat($('tear-bar').style.width) < 85) { $('tear-bar').style.width = '0%'; topEl.style.transform = ''; }
+  }
+  if (packTilting) {
+    packTilting = false;
+    packBody.classList.remove('tilting');
+    packBody.style.transform = 'rotateX(0deg) rotateY(0deg)';
+  }
+}
+window.addEventListener('pointerup', endPackTouch);
+window.addEventListener('pointercancel', endPackTouch);
+topEl.onclick = function() { if (!tearing) ripOpen(); };
 var sceneEl = $('scene'), cardEl = $('card');
-sceneEl.onpointerdown = function(e) { cardDragging = true; cardStartX = e.clientX; cardEl.classList.add('dragging'); };
+sceneEl.onpointerdown = function(e) {
+  cardDragging = true;
+  cardStartX = e.clientX;
+  cardStartY = e.clientY;
+  cardEl.classList.add('dragging');
+};
 window.addEventListener('pointermove', function(e) {
   if (!cardDragging) return;
-  var delta = e.clientX - cardStartX;
-  cardEl.style.transform = 'rotateY(' + (cardAngle + delta * 0.65) + 'deg)';
+  var dx = e.clientX - cardStartX;
+  var dy = e.clientY - cardStartY;
+  var tiltX = Math.max(-16, Math.min(16, -dy * 0.12));
+  var rotY = cardAngle + dx * 0.65;
+  cardEl.style.transform = 'rotateX(' + tiltX + 'deg) rotateY(' + rotY + 'deg)';
+  var rect = sceneEl.getBoundingClientRect();
+  var gx = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  var gy = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+  var gStyle = 'radial-gradient(circle at ' + gx + '% ' + gy + '%,rgba(255,255,255,.14),transparent 65%)';
+  $('glare-f').style.background = gStyle;
+  $('glare-b').style.background = gStyle;
 });
-window.addEventListener('pointerup', function(e) {
+function endCardTouch(e) {
   if (!cardDragging) return;
-  cardDragging = false; cardEl.classList.remove('dragging');
-  var delta = e.clientX - cardStartX;
-  if (Math.abs(delta) < 10) cardAngle = (cardAngle === 0 ? 180 : 0);
+  cardDragging = false;
+  cardEl.classList.remove('dragging');
+  var cx = (e && e.clientX !== undefined) ? e.clientX : cardStartX;
+  var delta = cx - cardStartX;
+  if (Math.abs(delta) < 10) cardAngle = (cardAngle % 360 === 0 ? cardAngle + 180 : cardAngle - 180);
   else if (delta * 0.65 > 45) cardAngle += 180;
   else if (delta * 0.65 < -45) cardAngle -= 180;
   cardAngle = Math.round(cardAngle / 180) * 180;
-  cardEl.style.transform = 'rotateY(' + cardAngle + 'deg)';
-});
-$('flip-btn').onclick = function() { cardAngle = (cardAngle % 360 === 0 ? cardAngle + 180 : cardAngle - 180); cardEl.style.transform = 'rotateY(' + cardAngle + 'deg)'; };
+  cardEl.style.transform = 'rotateX(0deg) rotateY(' + cardAngle + 'deg)';
+}
+window.addEventListener('pointerup', endCardTouch);
+window.addEventListener('pointercancel', endCardTouch);
+$('flip-btn').onclick = function() { cardAngle = (cardAngle % 360 === 0 ? cardAngle + 180 : cardAngle - 180); cardEl.style.transform = 'rotateX(0deg) rotateY(' + cardAngle + 'deg)'; };
 $('back-pack-btn').onclick = function() { resetToPack('Коллекционный бустер • 1 случайная карта'); };
 $('open-album').onclick = function() { $('album-modal').classList.add('open'); };
 $('close-album').onclick = function() { $('album-modal').classList.remove('open'); };
