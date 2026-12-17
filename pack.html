@@ -56,6 +56,7 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
 .btn-stars:disabled{opacity:.6;cursor:wait}
 .btn-back-pack{width:100%;margin-top:10px;padding:11px;border-radius:12px;border:1px solid #00aaff;background:rgba(0,170,255,.16);color:#7dd3fc;font-size:13px;font-weight:800;cursor:pointer;display:none}
 .btn-album{width:100%;margin-top:12px;padding:11px;border-radius:12px;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.12);color:#fdba74;font-size:13px;font-weight:800;cursor:pointer}
+.btn-promo{width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;border:1px dashed rgba(0,170,255,.65);background:rgba(0,170,255,.07);color:#7dd3fc;font-size:12px;font-weight:800;cursor:pointer}
 .pay-disclaimer{width:100%;font-size:10px;line-height:1.35;color:#64748b;text-align:center;margin-top:8px;display:none}
 .footer-links{margin-top:10px;display:flex;gap:14px;font-size:11px;color:#64748b}
 .footer-links span{text-decoration:underline;cursor:pointer}
@@ -69,6 +70,12 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
 .craft-info b{color:#38bdf8}
 .craft-btn{padding:8px 12px;border-radius:10px;border:none;background:linear-gradient(90deg,#00aaff,#ff6600);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
 .craft-btn:disabled{background:#1e293b;color:#64748b;cursor:not-allowed}
+.promo-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;border-radius:12px;border:1px solid rgba(251,146,60,.6);background:linear-gradient(135deg,rgba(251,146,60,.16),rgba(0,170,255,.10));padding:11px 12px;color:#fff;text-align:left;cursor:pointer;box-shadow:0 0 18px rgba(251,146,60,.12);font-family:inherit}
+.promo-entry:active{transform:scale(.99)}
+.promo-entry .pe-text{display:flex;flex-direction:column;gap:2px}
+.promo-entry .pe-title{font-size:12px;font-weight:800;color:#fdba74}
+.promo-entry .pe-sub{font-size:10px;color:#94a3b8}
+.promo-entry .pe-arrow{font-size:17px;color:#fb923c}
 .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:20px}
 .slot{aspect-ratio:2/3;border-radius:12px;background:#0f172a;border:1px solid #1e293b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .slot.unlocked{border-color:#00aaff;box-shadow:0 0 12px rgba(0,170,255,.35);cursor:pointer}
@@ -94,6 +101,23 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
 .check-row a{color:#38bdf8;text-decoration:underline}
 .start-btn{width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(90deg,#00aaff,#ff6600);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
 .start-btn:disabled{background:#1e293b;color:#64748b;cursor:not-allowed}
+.promo-modal{position:fixed;inset:0;background:rgba(3,6,12,.78);backdrop-filter:blur(4px);display:none;align-items:flex-end;z-index:70}
+.promo-modal.open{display:flex}
+.promo-sheet{width:100%;max-width:480px;margin:0 auto;background:#0f172a;border-radius:22px 22px 0 0;border:1px solid rgba(0,170,255,.35);border-bottom:none;padding:16px 16px 20px;box-shadow:0 -16px 40px rgba(0,0,0,.55)}
+.promo-handle{width:42px;height:4px;border-radius:999px;background:rgba(255,255,255,.25);margin:0 auto 13px}
+.promo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.promo-title{font-size:17px;font-weight:800;color:#fff}
+.promo-sub{font-size:12px;color:#94a3b8;margin-top:4px;line-height:1.35}
+.promo-label{display:block;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7dd3fc;margin-bottom:6px}
+.promo-input{width:100%;border-radius:13px;border:1px solid rgba(0,170,255,.75);background:#08111f;color:#fff;font-size:17px;font-weight:800;letter-spacing:1.5px;padding:14px 13px;text-transform:uppercase;outline:none;box-shadow:0 0 0 3px rgba(0,170,255,.12);font-family:inherit}
+.promo-input::placeholder{color:#475569;letter-spacing:1px;font-weight:700}
+.promo-input:disabled{opacity:.7}
+.promo-message{font-size:12px;font-weight:700;margin-top:8px;line-height:1.35;display:none}
+.promo-message.error{display:block;color:#fca5a5}
+.promo-message.success{display:block;color:#86efac}
+.promo-submit{width:100%;margin-top:12px;padding:14px;border-radius:13px;border:none;background:linear-gradient(90deg,#00aaff,#ff6600);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.promo-submit:disabled{opacity:.65;cursor:wait}
+.promo-note{font-size:11px;color:#64748b;line-height:1.4;margin-top:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -134,6 +158,7 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
 <div class="bottom-actions">
   <div class="timer-box" id="timer-box">Следующий бесплатный пак через:<b id="countdown">--:--:--</b></div>
   <button class="btn-album" id="open-album">📖 Мой альбом (0 / 30)</button>
+  <button class="btn-promo" id="open-promo-main">🎟 У меня есть промокод</button>
   <button class="btn-stars" id="stars-btn">⭐ Открыть ещё пак за 25 Stars</button>
   <div class="pay-disclaimer" id="pay-disclaimer">Нажимая кнопку оплаты, вы приобретаете неисключительную лицензию на цифровой контент согласно Пользовательскому соглашению. Возврат средств после активации бустера не производится.</div>
   <div class="footer-links">
@@ -151,7 +176,32 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
     <div class="craft-info">Повторные карты: <b id="dupes-count">0 / 10</b></div>
     <button class="craft-btn" id="craft-btn" disabled>♻️ Обменять 10 на пак</button>
   </div>
+  <button type="button" class="promo-entry" id="promo-entry">
+    <span class="pe-text">
+      <span class="pe-title">🎟 Ввести промокод</span>
+      <span class="pe-sub">Получите бонусные паки для открытия</span>
+    </span>
+    <span class="pe-arrow">›</span>
+  </button>
   <div class="album-grid" id="album-grid"></div>
+</div>
+
+<div class="promo-modal" id="promo-modal">
+  <div class="promo-sheet">
+    <div class="promo-handle"></div>
+    <div class="promo-head">
+      <div>
+        <div class="promo-title">Промокод</div>
+        <div class="promo-sub">Введите код, чтобы получить бонусные паки</div>
+      </div>
+      <button type="button" class="close-btn" id="close-promo">✕</button>
+    </div>
+    <label class="promo-label" for="promo-code">Код</label>
+    <input class="promo-input" id="promo-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="НАПРИМЕР, ПАК5" maxlength="20">
+    <div class="promo-message" id="promo-message"></div>
+    <button type="button" class="promo-submit" id="promo-submit">Активировать</button>
+    <div class="promo-note">Промокод вводится один раз. Паки появятся в счётчике бонусных бустеров.</div>
+  </div>
 </div>
 
 <div class="peek-overlay" id="peek-overlay">
@@ -236,11 +286,16 @@ function openDoc(url) {
   else window.open(url, '_blank');
 }
 
-async function apiCall(path, method) {
-  var res = await fetch(API_BASE + path, {
+async function apiCall(path, method, body) {
+  var opts = {
     method: method || 'GET',
     headers: { 'X-Init-Data': (tg && tg.initData) || '' }
-  });
+  };
+  if (body !== undefined && body !== null) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  var res = await fetch(API_BASE + path, opts);
   var data = {};
   try { data = await res.json(); } catch (e) {}
   if (!res.ok) throw new Error(data.detail || 'Ошибка соединения с сервером');
@@ -614,6 +669,104 @@ $('open-album').onclick = function() {
 
 $('close-album').onclick = function() {
   $('album-modal').classList.remove('open');
+};
+
+// Промокоды
+var promoBusy = false;
+var promoActivated = false;
+
+function setPromoMessage(text, type) {
+  var el = $('promo-message');
+  el.textContent = text || '';
+  el.className = 'promo-message' + (type ? ' ' + type : '');
+}
+
+function packsWord(n) {
+  var mod10 = n % 10;
+  var mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'пак';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'пака';
+  return 'паков';
+}
+
+function openPromoModal() {
+  promoBusy = false;
+  promoActivated = false;
+  var input = $('promo-code');
+  input.value = '';
+  input.disabled = false;
+  var btn = $('promo-submit');
+  btn.disabled = false;
+  btn.textContent = 'Активировать';
+  setPromoMessage('', '');
+  $('promo-modal').classList.add('open');
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  setTimeout(function() { try { input.focus(); } catch (e) {} }, 120);
+}
+
+function closePromoModal() {
+  $('promo-modal').classList.remove('open');
+  var shouldRefresh = promoActivated;
+  promoActivated = false;
+  if (shouldRefresh) {
+    $('album-modal').classList.remove('open');
+    syncState();
+  }
+}
+
+function submitPromo() {
+  if (promoActivated) {
+    closePromoModal();
+    return;
+  }
+  if (promoBusy) return;
+  var input = $('promo-code');
+  var code = (input.value || '').replace(/\s+/g, '').toUpperCase();
+  if (!code) {
+    setPromoMessage('Введите промокод', 'error');
+    input.focus();
+    return;
+  }
+  var btn = $('promo-submit');
+  promoBusy = true;
+  btn.disabled = true;
+  btn.textContent = '⏳ Проверяем...';
+  setPromoMessage('', '');
+  apiCall('/api/promo', 'POST', { code: code }).then(function(data) {
+    promoBusy = false;
+    promoActivated = true;
+    input.disabled = true;
+    if (data && typeof data.bonus_packs === 'number') {
+      state.bonus_packs = data.bonus_packs;
+    }
+    updateBottomActions();
+    setPromoMessage('✅ Начислено ' + data.packs + ' ' + packsWord(data.packs) + '!', 'success');
+    btn.disabled = false;
+    btn.textContent = 'Готово';
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+  }).catch(function(err) {
+    promoBusy = false;
+    btn.disabled = false;
+    btn.textContent = 'Активировать';
+    setPromoMessage(err.message || 'Не удалось активировать промокод', 'error');
+  });
+}
+
+$('open-promo-main').onclick = openPromoModal;
+$('promo-entry').onclick = openPromoModal;
+$('close-promo').onclick = closePromoModal;
+$('promo-submit').onclick = submitPromo;
+$('promo-modal').onclick = function(e) {
+  if (e.target === $('promo-modal')) closePromoModal();
+};
+$('promo-code').oninput = function() {
+  if (!promoActivated) setPromoMessage('', '');
+};
+$('promo-code').onkeydown = function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    submitPromo();
+  }
 };
 
 function handlePeekMove(clientX, clientY) {
