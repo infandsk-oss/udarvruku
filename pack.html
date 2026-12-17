@@ -76,6 +76,10 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
 .promo-entry .pe-title{font-size:12px;font-weight:800;color:#fdba74}
 .promo-entry .pe-sub{font-size:10px;color:#94a3b8}
 .promo-entry .pe-arrow{font-size:17px;color:#fb923c}
+.referral-entry{border-color:rgba(34,197,94,.55);background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(0,170,255,.08));box-shadow:0 0 18px rgba(34,197,94,.10)}
+.referral-entry .pe-title{color:#86efac}
+.referral-link{width:100%;border-radius:13px;border:1px dashed rgba(0,170,255,.55);background:#08111f;color:#7dd3fc;font-size:12px;line-height:1.4;padding:12px;word-break:break-all;user-select:text;-webkit-user-select:text;margin-bottom:10px}
+.promo-copy{width:100%;margin-top:8px;padding:12px;border-radius:13px;border:1px solid rgba(0,170,255,.5);background:rgba(0,170,255,.08);color:#7dd3fc;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
 .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:20px}
 .slot{aspect-ratio:2/3;border-radius:12px;background:#0f172a;border:1px solid #1e293b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .slot.unlocked{border-color:#00aaff;box-shadow:0 0 12px rgba(0,170,255,.35);cursor:pointer}
@@ -183,6 +187,13 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
     </span>
     <span class="pe-arrow">›</span>
   </button>
+  <button type="button" class="promo-entry referral-entry" id="referral-entry">
+    <span class="pe-text">
+      <span class="pe-title">🎁 Пригласить друга</span>
+      <span class="pe-sub">Получите 2 пака за каждого друга</span>
+    </span>
+    <span class="pe-arrow">›</span>
+  </button>
   <div class="album-grid" id="album-grid"></div>
 </div>
 
@@ -201,6 +212,23 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
     <div class="promo-message" id="promo-message"></div>
     <button type="button" class="promo-submit" id="promo-submit">Активировать</button>
     <div class="promo-note">Промокод вводится один раз. Паки появятся в счётчике бонусных бустеров.</div>
+  </div>
+</div>
+
+<div class="promo-modal" id="referral-modal">
+  <div class="promo-sheet">
+    <div class="promo-handle"></div>
+    <div class="promo-head">
+      <div>
+        <div class="promo-title">Пригласить друга</div>
+        <div class="promo-sub">Отправьте другу ссылку — за каждого нового друга вы получите 2 пака</div>
+      </div>
+      <button type="button" class="close-btn" id="close-referral">✕</button>
+    </div>
+    <div class="referral-link" id="referral-link">Загрузка ссылки...</div>
+    <button type="button" class="promo-submit" id="share-referral">📤 Поделиться ссылкой</button>
+    <button type="button" class="promo-copy" id="copy-referral">📋 Скопировать ссылку</button>
+    <div class="promo-note" id="referral-stats">Приглашено друзей: 0 · Начислено паков: 0</div>
   </div>
 </div>
 
@@ -767,6 +795,81 @@ $('promo-code').onkeydown = function(e) {
     e.preventDefault();
     submitPromo();
   }
+};
+
+// Реферальная ссылка
+function openReferralModal() {
+  var link = state.referral_link || '';
+  $('referral-link').textContent = link || 'Ссылка появится после загрузки профиля';
+  var invited = state.referral_invited || 0;
+  var rewarded = state.referral_rewarded || 0;
+  var packs = state.referral_reward_packs || 2;
+  $('referral-stats').textContent = 'Приглашено друзей: ' + invited +
+    ' · Засчитано: ' + rewarded + ' · Начислено паков: ' + (rewarded * packs);
+  $('copy-referral').textContent = '📋 Скопировать ссылку';
+  $('referral-modal').classList.add('open');
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+}
+
+function closeReferralModal() {
+  $('referral-modal').classList.remove('open');
+}
+
+function fallbackCopyText(text, done) {
+  try {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(area);
+    if (ok) done();
+    else showAlert('Не удалось скопировать ссылку');
+  } catch (e) {
+    showAlert('Не удалось скопировать ссылку');
+  }
+}
+
+function shareReferral() {
+  var link = state.referral_link || '';
+  if (!link) {
+    showAlert('Ссылка ещё не готова');
+    return;
+  }
+  var text = 'Заходи в «Удар в Руку» — собери свою коллекцию рыб!';
+  var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) +
+    '&text=' + encodeURIComponent(text);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+  else window.open(shareUrl, '_blank');
+}
+
+function copyReferral() {
+  var link = state.referral_link || '';
+  if (!link) return;
+  var done = function() {
+    $('copy-referral').textContent = '✅ Ссылка скопирована';
+    setTimeout(function() {
+      $('copy-referral').textContent = '📋 Скопировать ссылку';
+    }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(done).catch(function() {
+      fallbackCopyText(link, done);
+    });
+  } else {
+    fallbackCopyText(link, done);
+  }
+}
+
+$('referral-entry').onclick = openReferralModal;
+$('close-referral').onclick = closeReferralModal;
+$('share-referral').onclick = shareReferral;
+$('copy-referral').onclick = copyReferral;
+$('referral-modal').onclick = function(e) {
+  if (e.target === $('referral-modal')) closeReferralModal();
 };
 
 function handlePeekMove(clientX, clientY) {
