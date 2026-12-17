@@ -46,6 +46,9 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;just
 .btns{display:flex;gap:8px;width:100%;margin-top:14px}
 .btn{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
 .btn-share{background:linear-gradient(135deg,#00aaff,#ff6600);border:none}
+body:not(.app-ready) .pack-stage,
+body:not(.app-ready) .result-box,
+body:not(.app-ready) .bottom-actions{visibility:hidden}
 .bottom-actions{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center}
 .timer-box{width:100%;margin-top:10px;padding:10px;border-radius:12px;border:1px solid rgba(0,170,255,.35);background:rgba(15,23,42,.8);text-align:center;font-size:12px;color:#94a3b8;display:none}
 .timer-box b{color:#38bdf8;font-size:14px;display:block;margin-top:2px;letter-spacing:1px}
@@ -323,6 +326,7 @@ function updateAlbumUI() {
         div.onclick = function() {
           clearTimeout(holdTimer);
           if (isPeeking) return;
+          preloadCardImages(c);
           showCard(c, 'КАРТОЧКА #' + c.id + ' • ' + c.name + ' (' + c.rank + ')');
           $('album-modal').classList.remove('open');
         };
@@ -370,7 +374,7 @@ function resetToPack(label) {
   updateBottomActions();
 }
 
-function applyServerState(data, keepOpenedCard) {
+async function applyServerState(data, keepOpenedCard) {
   state = data;
   if (!state.cards || !state.cards.length) state.cards = DEFAULT_CARDS;
   freeTargetMs = !state.free_available ? (Date.now() + (state.seconds_to_free || 0) * 1000) : 0;
@@ -387,35 +391,48 @@ function applyServerState(data, keepOpenedCard) {
   }
 
   if (keepOpenedCard) {
+    $('status').textContent = 'Загрузка карточки...';
+    await preloadCardImages(keepOpenedCard);
     showCard(keepOpenedCard, 'УЛОВ: #' + keepOpenedCard.id + ' ' + keepOpenedCard.name + ' (РАНГ ' + keepOpenedCard.rank + ')');
   } else if (hasAvailablePacks()) {
+    await preloadImage(ASSET_BASE + 'pack.png', 1200);
     resetToPack();
   } else {
     var todayCard = findCardById(state.today_card_id);
+    $('status').textContent = 'Загрузка карточки...';
+    await preloadCardImages(todayCard);
     showCard(todayCard, 'УЛОВ ДНЯ: #' + todayCard.id + ' ' + todayCard.name + ' (РАНГ ' + todayCard.rank + ')');
   }
+  document.body.classList.add('app-ready');
 }
 
 async function syncState(keepOpenedCard) {
   try {
     var data = await apiCall('/api/state', 'GET');
-    applyServerState(data, keepOpenedCard || null);
+    await applyServerState(data, keepOpenedCard || null);
   } catch (err) {
     $('status').textContent = 'Ошибка подключения';
     showAlert(err.message);
   }
 }
 
-function preloadImage(src) {
+function preloadImage(src, timeoutMs) {
   return new Promise(function(resolve) {
+    if (!src) { resolve(); return; }
     var img = new Image();
     var done = false;
     var finish = function() { if (!done) { done = true; resolve(); } };
     img.onload = finish;
     img.onerror = finish;
     img.src = src;
-    setTimeout(finish, 450);
+    setTimeout(finish, timeoutMs || 1500);
   });
+}
+
+function preloadCardImages(c) {
+  if (!c) return Promise.resolve();
+  preloadImage(ASSET_BASE + c.id + '-back.png', 1800);
+  return preloadImage(ASSET_BASE + c.id + '-front.png', 1800);
 }
 
 async function ripOpen() {
@@ -435,7 +452,7 @@ async function ripOpen() {
 
     var frontSrc = ASSET_BASE + card.id + '-front.png';
     var backSrc = ASSET_BASE + card.id + '-back.png';
-    await preloadImage(frontSrc);
+    await preloadCardImages(card);
     $('peek-img').src = frontSrc;
     $('img-f').src = frontSrc;
     $('img-b').src = backSrc;
@@ -451,7 +468,7 @@ async function ripOpen() {
       var freshState = await statePromise;
       isOpening = false;
       if (freshState) {
-        applyServerState(freshState, card);
+        await applyServerState(freshState, card);
       } else {
         showCard(card, 'УЛОВ: #' + card.id + ' ' + card.name + ' (РАНГ ' + card.rank + ')');
       }
