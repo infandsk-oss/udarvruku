@@ -80,6 +80,40 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
 .referral-entry .pe-title{color:#86efac}
 .referral-link{width:100%;border-radius:13px;border:1px dashed rgba(0,170,255,.55);background:#08111f;color:#7dd3fc;font-size:12px;line-height:1.4;padding:12px;word-break:break-all;user-select:text;-webkit-user-select:text;margin-bottom:10px}
 .promo-copy{width:100%;margin-top:8px;padding:12px;border-radius:13px;border:1px solid rgba(0,170,255,.5);background:rgba(0,170,255,.08);color:#7dd3fc;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.daily-toast{position:fixed;left:16px;right:16px;top:14px;z-index:65;display:none;align-items:center;gap:8px;background:rgba(22,101,52,.94);border:1px solid rgba(134,239,172,.55);border-radius:12px;padding:9px 11px;font-size:11px;font-weight:800;color:#dcfce7;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.daily-toast.show{display:flex}
+.daily-toast .t-icon{font-size:15px}
+.streak-strip{width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;border:1px solid rgba(251,146,60,.62);background:linear-gradient(135deg,rgba(251,146,60,.16),rgba(0,170,255,.10));box-shadow:0 0 16px rgba(251,146,60,.12);cursor:pointer;font-family:inherit;text-align:left}
+.streak-strip:active{transform:scale(.99)}
+.streak-fire{width:30px;height:30px;border-radius:10px;background:rgba(251,146,60,.18);display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 30px}
+.streak-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.streak-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:10px;color:#fdba74;font-weight:800}
+.streak-top .next{font-size:9px;color:#94a3b8;font-weight:700;white-space:nowrap}
+.streak-dots{display:flex;gap:4px;margin-top:5px}
+.streak-dots span{width:8px;height:8px;border-radius:50%;background:#273449;border:1px solid #334155}
+.streak-dots span.done{background:#fb923c;border-color:#fb923c;box-shadow:0 0 7px rgba(251,146,60,.65)}
+.streak-dots span.today{background:#38bdf8;border-color:#7dd3fc;box-shadow:0 0 8px rgba(56,189,248,.7)}
+.streak-arrow{font-size:18px;color:#fb923c;line-height:1}
+.streak-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(251,146,60,.45);background:rgba(251,146,60,.09);margin-bottom:12px}
+.hero-value{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#fdba74}
+.hero-value .big{font-size:19px;color:#fb923c}
+.hero-best{font-size:10px;color:#94a3b8;line-height:1.35;text-align:right}
+.hero-best b{display:block;color:#cbd5e1;font-size:11px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+.day{border-radius:9px;border:1px solid #1e293b;background:#0b1220;padding:6px 1px 5px;text-align:center;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px}
+.day .d-num{font-size:8px;font-weight:800;color:#64748b;text-transform:uppercase;white-space:nowrap}
+.day .d-mark{font-size:14px;font-weight:800;line-height:1.1;color:#475569}
+.day .d-reward{font-size:7px;font-weight:800;line-height:1.15;color:#64748b;margin-top:auto;white-space:nowrap}
+.day.done{border-color:rgba(251,146,60,.5);background:rgba(251,146,60,.12)}
+.day.done .d-mark{color:#fb923c}
+.day.done .d-reward{color:#fdba74}
+.day.today{border-color:#38bdf8;background:rgba(56,189,248,.12);box-shadow:0 0 14px rgba(56,189,248,.18)}
+.day.today .d-mark{color:#38bdf8}
+.day.today .d-reward{color:#7dd3fc}
+.day.claimed .d-reward{color:#86efac}
+.sheet-status{font-size:11px;font-weight:800;text-align:center;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.sheet-status.ok{background:rgba(22,101,52,.2);border:1px solid rgba(134,239,172,.35);color:#86efac}
+.sheet-status.info{background:rgba(0,170,255,.08);border:1px solid rgba(56,189,248,.28);color:#7dd3fc}
 .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:20px}
 .slot{aspect-ratio:2/3;border-radius:12px;background:#0f172a;border:1px solid #1e293b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .slot.unlocked{border-color:#00aaff;box-shadow:0 0 12px rgba(0,170,255,.35);cursor:pointer}
@@ -127,6 +161,7 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
 <body>
 <div class="flash" id="flash"></div>
 <div class="top-brand" id="status">Загрузка улова...</div>
+<div class="daily-toast" id="daily-toast"><span class="t-icon">✅</span><span id="daily-toast-text"></span></div>
 
 <div class="pack-stage" id="pack-stage">
   <div class="pack-body" id="pack-body">
@@ -161,6 +196,14 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
 
 <div class="bottom-actions">
   <div class="timer-box" id="timer-box">Следующий бесплатный пак через:<b id="countdown">--:--:--</b></div>
+  <button type="button" class="streak-strip" id="streak-strip">
+    <span class="streak-fire">🔥</span>
+    <span class="streak-info">
+      <span class="streak-top"><span id="streak-title">Серия: 1 день</span><span class="next" id="streak-next">До награды 2 дня</span></span>
+      <span class="streak-dots" id="streak-dots"></span>
+    </span>
+    <span class="streak-arrow">›</span>
+  </button>
   <button class="btn-album" id="open-album">📖 Мой альбом (0 / 30)</button>
   <button class="btn-promo" id="open-promo-main">🎟 У меня есть промокод</button>
   <button class="btn-stars" id="stars-btn">⭐ Открыть ещё пак за 25 Stars</button>
@@ -229,6 +272,27 @@ body:not(.app-ready) .bottom-actions{visibility:hidden}
     <button type="button" class="promo-submit" id="share-referral">📤 Поделиться ссылкой</button>
     <button type="button" class="promo-copy" id="copy-referral">📋 Скопировать ссылку</button>
     <div class="promo-note" id="referral-stats">Приглашено друзей: 0 · Начислено паков: 0</div>
+  </div>
+</div>
+
+<div class="promo-modal" id="daily-modal">
+  <div class="promo-sheet">
+    <div class="promo-handle"></div>
+    <div class="promo-head">
+      <div>
+        <div class="promo-title">Ежедневная серия</div>
+        <div class="promo-sub">Заходите каждый день и забирайте награды</div>
+      </div>
+      <button type="button" class="close-btn" id="close-daily">✕</button>
+    </div>
+    <div class="streak-hero">
+      <div class="hero-value"><span class="big" id="daily-hero-streak">🔥 1 день</span></div>
+      <div class="hero-best">Лучшая серия<b id="daily-best">1 день</b></div>
+    </div>
+    <div class="week" id="daily-week"></div>
+    <div class="sheet-status info" id="daily-status"></div>
+    <div class="promo-note">День засчитывается при первом заходе в Mini App по МСК.<br>Пропуск дня сбрасывает серию, лучший результат сохраняется.</div>
+    <button type="button" class="promo-submit" id="daily-ok">Понятно</button>
   </div>
 </div>
 
@@ -466,6 +530,7 @@ async function applyServerState(data, keepOpenedCard) {
   }
   updateDocLinks();
   updateAlbumUI();
+  updateDailyUI();
 
   if (!state.terms_accepted) {
     $('onboard-overlay').classList.add('show');
@@ -485,6 +550,10 @@ async function applyServerState(data, keepOpenedCard) {
     $('status').textContent = 'Загрузка карточки...';
     await preloadCardImages(todayCard);
     showCard(todayCard, 'УЛОВ ДНЯ: #' + todayCard.id + ' ' + todayCard.name + ' (РАНГ ' + todayCard.rank + ')');
+  }
+  var daily = state.daily || {};
+  if (daily.reward_granted && daily.today_reward_packs > 0) {
+    showDailyToast(daily.today_reward_packs, daily.cycle_day || 1);
   }
   document.body.classList.add('app-ready');
 }
@@ -870,6 +939,104 @@ $('share-referral').onclick = shareReferral;
 $('copy-referral').onclick = copyReferral;
 $('referral-modal').onclick = function(e) {
   if (e.target === $('referral-modal')) closeReferralModal();
+};
+
+// Ежедневная серия
+var dailyToastTimer = null;
+
+function dayWord(n) {
+  n = Math.abs(Number(n) || 0);
+  var mod10 = n % 10;
+  var mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'день';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
+  return 'дней';
+}
+
+function showDailyToast(packs, cycleDay) {
+  $('daily-toast-text').textContent = 'День ' + cycleDay + ' подряд — начислено +' + packs + ' ' + packsWord(packs);
+  $('daily-toast').classList.add('show');
+  clearTimeout(dailyToastTimer);
+  dailyToastTimer = setTimeout(function() {
+    $('daily-toast').classList.remove('show');
+  }, 4200);
+}
+
+function updateDailyUI() {
+  var d = state.daily || {};
+  var streak = d.current_streak || 0;
+  var cycleDay = d.cycle_day || 0;
+  var next = d.next_reward_in || 0;
+  $('streak-title').textContent = streak > 0
+    ? ('Серия: ' + streak + ' ' + dayWord(streak))
+    : 'Серия: 0 дней';
+  $('streak-next').textContent = streak > 0
+    ? ('До награды ' + next + ' ' + dayWord(next))
+    : 'Заходите каждый день';
+  var dots = '';
+  for (var i = 1; i <= 7; i++) {
+    var cls = i < cycleDay ? 'done' : (i === cycleDay ? 'today' : '');
+    dots += '<span' + (cls ? ' class="' + cls + '"' : '') + '></span>';
+  }
+  $('streak-dots').innerHTML = dots;
+}
+
+function renderDailyModal() {
+  var d = state.daily || {};
+  var streak = d.current_streak || 0;
+  var longest = d.longest_streak || 0;
+  var cycleDay = d.cycle_day || 0;
+  var todayReward = d.today_reward_packs || 0;
+  $('daily-hero-streak').textContent = '🔥 ' + streak + ' ' + dayWord(streak);
+  $('daily-best').textContent = longest + ' ' + dayWord(longest);
+  var week = '';
+  for (var i = 1; i <= 7; i++) {
+    var cls = 'day';
+    var mark = '○';
+    if (i < cycleDay) {
+      cls += ' done';
+      mark = '✓';
+    } else if (i === cycleDay) {
+      cls += ' today';
+      mark = '✓';
+    } else if (i === 7) {
+      mark = '🎁';
+    }
+    if (i === cycleDay && todayReward > 0) cls += ' claimed';
+    var reward = i === 3 ? '+1 пак' : (i === 7 ? '+2 пака' : '—');
+    week += '<div class="' + cls + '"><span class="d-num">День ' + i + '</span><span class="d-mark">' + mark + '</span><span class="d-reward">' + reward + '</span></div>';
+  }
+  $('daily-week').innerHTML = week;
+  var status = $('daily-status');
+  if (streak > 0 && todayReward > 0) {
+    status.className = 'sheet-status ok';
+    status.textContent = 'Сегодня: день ' + cycleDay + ' подряд · +' + todayReward +
+      (todayReward === 1 ? ' бонусный пак уже начислен' : ' бонусных пака уже начислено');
+  } else if (streak > 0) {
+    status.className = 'sheet-status info';
+    status.textContent = 'Сегодня: день ' + cycleDay + ' подряд · До награды ' +
+      (d.next_reward_in || 0) + ' ' + dayWord(d.next_reward_in || 0);
+  } else {
+    status.className = 'sheet-status info';
+    status.textContent = 'Начните серию — заходите в игру каждый день';
+  }
+}
+
+function openDailyModal() {
+  renderDailyModal();
+  $('daily-modal').classList.add('open');
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+}
+
+function closeDailyModal() {
+  $('daily-modal').classList.remove('open');
+}
+
+$('streak-strip').onclick = openDailyModal;
+$('close-daily').onclick = closeDailyModal;
+$('daily-ok').onclick = closeDailyModal;
+$('daily-modal').onclick = function(e) {
+  if (e.target === $('daily-modal')) closeDailyModal();
 };
 
 function handlePeekMove(clientX, clientY) {
